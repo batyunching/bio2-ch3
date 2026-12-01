@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科學漫遊卷軸｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+<style>
+.askq .opts{ margin-top:6px; }
+.scroll .who{ font-size:.85rem; color:var(--dim); }
+</style>
+</head>
+<body data-page="explore" data-root="./">
+<main class="wrap unit-1">
+  <section class="card mt">
+    <div class="page-hero">
+      <span class="cut" id="heroIc"></span>
+      <div>
+        <span class="gh-code">科學漫遊卷軸｜科學家的小故事</span>
+        <h1>攤開六卷科學史</h1>
+        <p>課本上的名詞，背後都有人花了很多年去觀察、懷疑、再證明。每一卷讀完，回答卷尾的小問題就能把卷軸收好。六卷全部收好，可以得到「卷軸學者」貼紙。</p>
+        <div id="prog" class="mt" style="font-weight:700"></div>
+      </div>
+    </div>
+  </section>
+  <nav class="toc mt" id="toc" aria-label="卷軸目錄"></nav>
+  <div id="scrolls"></div>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  $('heroIc').innerHTML = PAPER.svg('sp_scroll', 120);
+  var S = [
+    { id:'linnaeus', yr:'1753 年・1758 年', t:'林奈和二名法', u:'3-2', c:'3-2-c3',
+      p:['十八世紀的歐洲，探險家從世界各地帶回大量的動植物標本。當時一種植物的名字常常是一長串拉丁文描述，不同的人還會用不同的名字，非常混亂。',
+         '瑞典的博物學家<b>林奈</b>想到一個簡單的方法：每種生物只用<b>兩個拉丁文字</b>來命名，前面是<b>屬名</b>，後面是<b>種小名</b>。他在 1753 年出版的《植物種誌》用這個方法為植物命名，1758 年出版的《自然系統》第十版也把它用在動物上。',
+         '這就是今天的<b>二名法</b>。例如人類的學名是 <i>Homo sapiens</i>，全世界的科學家看到這個名字，都知道指的是同一種生物。'],
+      q:'二名法的學名由哪兩個部分組成？', o:['屬名＋種小名', '界名＋門名', '俗名＋產地'], a:0 },
+    { id:'fleming', yr:'1928 年', t:'弗萊明和一盤發霉的培養皿', u:'3-4', c:'3-4-c4',
+      p:['英國的細菌學家<b>弗萊明</b>在實驗室培養細菌。1928 年他休假回來，發現有一個培養皿長了<b>青黴菌</b>，而黴菌周圍的細菌竟然都死了，形成一圈透明的區域。',
+         '很多人可能直接把發霉的培養皿丟掉，但弗萊明仔細觀察，推測青黴菌會產生一種能殺死細菌的物質，把它命名為<b>青黴素</b>。',
+         '後來其他科學家想辦法把青黴素純化、大量生產，在 1940 年代救了非常多人，1945 年弗萊明和兩位科學家一起得到諾貝爾獎。青黴素是最早被廣泛使用的<b>抗生素</b>之一，但要記得：<b>抗生素對病毒沒有效</b>。'],
+      q:'青黴素是從哪一種生物發現的？', o:['青黴菌（真菌）', '乳酸菌（細菌）', '草履蟲（原生生物）'], a:0 },
+    { id:'archaeopteryx', yr:'1861 年', t:'石板裡的始祖鳥', u:'3-1', c:'3-1-c4',
+      p:['德國南部的索倫霍芬有一種石灰岩，細緻得可以拿來印刷。1861 年，工人在這種石板裡發現了一具奇怪的化石：牠有<b>羽毛</b>和翅膀，嘴裡卻有<b>牙齒</b>，翅膀上有<b>爪</b>，還拖著一條長長的<b>骨質尾巴</b>。',
+         '這就是大約<b>1.5 億年前</b>的<b>始祖鳥</b>。牠同時具有鳥類和爬蟲類的特徵，讓科學家推測鳥類可能和爬蟲類有親緣關係。',
+         '因為石灰岩的顆粒很細，連羽毛的痕跡都保存下來了。這也提醒我們：化石大多保存在<b>沉積岩</b>裡。'],
+      q:'始祖鳥化石為什麼特別重要？', o:['同時有鳥類和爬蟲類的特徵', '牠是世界上第一個被發現的化石', '牠證明鳥類是哺乳類'], a:0 },
+    { id:'horseshoecrab', yr:'約 4.5 億年', t:'鱟：活了好幾億年的「活化石」', u:'3-1', c:'3-1-c5',
+      p:['鱟的祖先大約在<b>4.5 億年前</b>就出現了，牠們的外形和化石中的祖先很像，所以被稱為<b>活化石</b>。鱟雖然叫「馬蹄蟹」，其實和蜘蛛、蠍子的親緣比較近。',
+         '<b>金門</b>的潮間帶是臺灣重要的<b>三棘鱟</b>棲地。不過海岸開發和汙染讓鱟越來越少，金門設立了保育區保護牠們。',
+         '鱟的血液是藍色的，裡面有一種成分遇到細菌的毒素會凝固，醫藥界用它來<b>檢驗藥品和針劑有沒有被細菌汙染</b>。活了幾億年的生物，竟然在守護人類的健康。'],
+      q:'鱟為什麼被稱為「活化石」？', o:['牠和幾億年前的祖先外形很像', '牠的身體會變成石頭', '牠只能活在化石堆裡'], a:0 },
+    { id:'virus', yr:'1892 年・1898 年・1939 年', t:'看不見的病原：病毒的發現', u:'3-3', c:'3-3-c5',
+      p:['十九世紀末，菸草田裡流行一種讓葉片出現斑駁花紋的病，叫做<b>菸草鑲嵌病</b>。1892 年，俄國的<b>伊凡諾夫斯基</b>把病葉汁液用能擋住細菌的過濾器過濾，發現過濾後的汁液<b>還是能讓菸草生病</b>。',
+         '1898 年，荷蘭的<b>貝傑林克</b>進一步實驗，認為這是一種比細菌還小、只能在活細胞裡繁殖的病原，後來稱為<b>病毒</b>。',
+         '一直到 1939 年，科學家才用<b>電子顯微鏡</b>第一次看到菸草鑲嵌病毒的樣子。病毒<b>沒有細胞構造</b>，所以不屬於五界中的任何一界。'],
+      q:'為什麼病毒不屬於五界中的任何一界？', o:['病毒沒有細胞構造', '病毒太小了', '病毒只會讓植物生病'], a:0 },
+    { id:'fivekingdoms', yr:'1969 年', t:'從兩界到五界', u:'3-2', c:'3-2-c5',
+      p:['林奈的時代，生物只分成<b>動物</b>和<b>植物</b>兩界。可是顯微鏡發明以後，人們看到許多微小的生物：眼蟲有葉綠體又會游動，細菌連細胞核都沒有，該放哪一界呢？',
+         '1969 年，美國的生態學家<b>惠特克</b>依據<b>有沒有細胞核</b>、<b>單細胞或多細胞</b>、<b>怎麼獲得養分</b>，提出<b>五界</b>：原核生物界、原生生物界、真菌界、植物界、動物界。真菌因為不行光合作用、靠吸收養分，從植物界獨立出來。',
+         '分類系統會隨著新的證據而修正。現在科學家還用遺傳物質來比較親緣關係，所以你以後可能會學到「三域」等新的分法。'],
+      q:'五界說把真菌從植物界分出來，主要原因是？', o:['真菌沒有葉綠體、不能行光合作用', '真菌長得比植物小', '真菌都有毒'], a:0 }
+  ];
+  function read(){ return P3.store.get('scrollRead', []); }
+  function paint(){
+    var r = read();
+    $('prog').textContent = '已收好 ' + r.length + ' / ' + S.length + ' 卷' + (r.length === S.length ? '　🎉 全部讀完了！' : '');
+    $('toc').innerHTML = S.map(function(s, i){ return '<a href="#' + s.id + '" class="' + (r.indexOf(s.id) >= 0 ? 'read' : '') + '">' + (i + 1) + '. ' + s.t + '</a>'; }).join('');
+    S.forEach(function(s){ var el = $(s.id); if(el) el.classList.toggle('read', r.indexOf(s.id) >= 0); });
+  }
+  $('scrolls').innerHTML = S.map(function(s){
+    var U = P3.UNITS[s.u];
+    return '<article class="scroll" id="' + s.id + '"><div class="yr">' + s.yr + '</div><h2>' + s.t + '</h2>' + s.p.map(function(x){ return '<p>' + x + '</p>'; }).join('') +
+      '<p class="who">和課本的關係：' + s.u + ' ' + U.name + '　<a href="' + U.page + '">去' + U.place + ' ↗</a></p>' +
+      '<div class="askq"><b>📜 卷尾小問題：</b>' + s.q + '<ul class="opts" data-s="' + s.id + '"></ul><div class="fb" aria-live="polite"></div></div></article>';
+  }).join('');
+  S.forEach(function(s){
+    var ul = document.querySelector('[data-s="' + s.id + '"]'), fb = ul.nextElementSibling;
+    var order = P3.shuffle(s.o.map(function(_, k){ return k; }));
+    ul.innerHTML = order.map(function(k){ return '<li><button type="button" data-k="' + k + '">' + s.o[k] + '</button></li>'; }).join('');
+    var done = false;
+    ul.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+      if(done) return;
+      var k = Number(b.getAttribute('data-k')), ok = k === s.a;
+      P3.record(s.c, ok, '', 'explore-' + s.id, 'explore');
+      if(!ok){ b.classList.remove('ng'); void b.offsetWidth; b.classList.add('ng'); P3.sound.play('ng'); fb.className = 'fb ng'; fb.textContent = '✕ 再讀一次上面的故事，線索就在粗體字裡。'; return; }
+      done = true; b.classList.add('ok'); P3.sound.play('paper'); fb.className = 'fb ok'; fb.textContent = '○ 答對了！這一卷收好了。';
+      var r = read();
+      if(r.indexOf(s.id) < 0){ r.push(s.id); P3.store.set('scrollRead', r); P3.tags.add(3, '讀完一卷'); }
+      if(r.length === S.length){ P3.rewardOnce('explore', 15, '六卷科學史全部讀完'); P3.badges.add('explore', '卷軸學者'); }
+      paint();
+    }); });
+  });
+  paint();
+  if(window.BIO_ACCOUNT && BIO_ACCOUNT.ready) BIO_ACCOUNT.ready.then(function(){ setTimeout(paint, 300); }, function(){});
+})();
+</script>
+</body>
+</html>

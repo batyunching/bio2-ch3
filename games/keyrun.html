@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>檢索表岔路跑酷｜紙片遊樂場｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+</head>
+<body data-page="games" data-root="../">
+<main class="wrap unit-7" style="--u:#E8913C;--ud:#B86A1F">
+  <section class="card mt" id="hero"></section>
+
+  <section class="card mt" id="play">
+    <div class="game-top">
+      <span>分數 <span class="big" id="sc">0</span></span>
+      <span class="combo" id="combo"></span>
+      <span id="spn">標本 0 / 10</span>
+      <span style="flex:1"></span>
+      <span id="lives"></span>
+    </div>
+    <div class="run mt" id="run" aria-label="跑酷舞台：點一下或按空白鍵跳躍">
+      <div class="px far" id="pxFar"></div>
+      <div class="px mid" id="pxMid"></div>
+      <div class="ground" id="ground"></div>
+      <div class="card-spec" id="spec" hidden></div>
+      <div id="runner" class="hero"></div>
+      <div class="flash" id="flash"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="forkbox" id="fork" aria-live="polite"></div>
+    <div class="trailbar mt" id="trail"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="btns mt" style="justify-content:center"><button class="btn" id="go">▶ 開始跑！</button></div>
+    <p class="dim" style="font-size:.85rem;margin:8px 0 0">操作：點舞台或按<b>空白鍵</b>跳過紙杯和膠帶（撞到扣 5 分）。遇到岔路時，點下方路牌或按 <b>1</b>／<b>2</b> 選路。走錯路會用掉一張備用標籤，3 張用完就結束。</p>
+  </section>
+
+  <section class="card mt" id="end" hidden></section>
+  <p class="mt"><a class="btn ghost" href="index.html">◀ 回遊樂場</a></p>
+</main>
+<script src="../js/paper.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  var lb = GAME.hero($('hero'), 'keyrun', '清哥拿著一張<b>標本卡</b>在紙片舞台上奔跑。每遇到一個<b>岔路</b>，路牌上就是檢索表的一組相對特徵，選出符合標本卡的那條路，一路跑到正確的類群！');
+
+  /* ---------- 檢索表 ---------- */
+  var KEYS = {
+    kingdom:{ name:'五界檢索表', nodes:{
+      '1':{ a:['沒有細胞構造，只能在活細胞內繁殖', '病毒（不屬於五界）'], b:['由細胞構成', '2'] },
+      '2':{ a:['細胞沒有細胞核', '原核生物界'], b:['細胞有細胞核', '3'] },
+      '3':{ a:['構造簡單：單細胞，或沒有根莖葉分化的藻類', '原生生物界'], b:['多細胞，構造較複雜', '4'] },
+      '4':{ a:['有葉綠體，能行光合作用', '植物界'], b:['沒有葉綠體，不能行光合作用', '5'] },
+      '5':{ a:['由菌絲構成，分解吸收有機物', '真菌界'], b:['攝食其他生物，大多能移動', '動物界'] } } },
+    plant:{ name:'植物檢索表', nodes:{
+      '1':{ a:['有維管束', '2'], b:['沒有維管束，用假根固著', '蘚苔植物'] },
+      '2':{ a:['用種子繁殖', '3'], b:['沒有種子，用孢子繁殖', '蕨類植物'] },
+      '3':{ a:['種子外有果皮包住（會開花結果）', '被子植物'], b:['種子裸露（沒有果實）', '裸子植物'] } } },
+    vert:{ name:'脊椎動物檢索表', nodes:{
+      '1':{ a:['恆溫動物', '2'], b:['變溫動物', '3'] },
+      '2':{ a:['體表有羽毛', '鳥類'], b:['體表有毛，用乳汁哺育幼體', '哺乳類'] },
+      '3':{ a:['體表有鱗片或甲，用肺呼吸，產有殼的卵', '爬蟲類'], b:['產沒有殼的卵', '4'] },
+      '4':{ a:['終生用鰓呼吸，用鰭游泳', '魚類'], b:['皮膚濕潤裸露，幼體用鰓、成體用肺', '兩生類'] } } }
+  };
+  /* 標本卡：k 檢索表、p 每一組該走 a 或 b、c 對應任務、m 走錯時的迷思代碼 */
+  var SPECS = [
+    { k:'kingdom', n:'流感病毒', d:'比細菌小很多，沒有細胞，只能進入活細胞裡複製。', p:{ '1':'a' }, c:'3-3-c5', m:'C13' },
+    { k:'kingdom', n:'乳酸菌', d:'單細胞，細胞沒有細胞核，可以用來做優酪乳。', p:{ '1':'b', '2':'a' }, c:'3-3-c1', m:'C10' },
+    { k:'kingdom', n:'藍綠菌', d:'單細胞，能行光合作用，但細胞沒有細胞核。', p:{ '1':'b', '2':'a' }, c:'3-3-c1', m:'P1' },
+    { k:'kingdom', n:'草履蟲', d:'單細胞，有細胞核，用纖毛在水中游泳。', p:{ '1':'b', '2':'b', '3':'a' }, c:'3-3-c3', m:'C14' },
+    { k:'kingdom', n:'紫菜', d:'有細胞核，能行光合作用，但沒有根、莖、葉的分化。', p:{ '1':'b', '2':'b', '3':'a' }, c:'3-3-c4', m:'C12' },
+    { k:'kingdom', n:'香菇', d:'多細胞，有細胞核，沒有葉綠體，由菌絲交織而成，長在枯木上。', p:{ '1':'b', '2':'b', '3':'b', '4':'b', '5':'a' }, c:'3-4-c1', m:'C11' },
+    { k:'kingdom', n:'麵包黴', d:'長在發霉的麵包上，由許多白色菌絲構成，頂端有黑色孢子囊。', p:{ '1':'b', '2':'b', '3':'b', '4':'b', '5':'a' }, c:'3-4-c2', m:'M2' },
+    { k:'kingdom', n:'稻', d:'多細胞，有根、莖、葉，葉子有葉綠體，能行光合作用。', p:{ '1':'b', '2':'b', '3':'b', '4':'a' }, c:'3-5-c4', m:'L5' },
+    { k:'kingdom', n:'珊瑚', d:'多細胞，沒有葉綠體，用觸手捕捉水中的小生物。', p:{ '1':'b', '2':'b', '3':'b', '4':'b', '5':'b' }, c:'3-6-c2', m:'A8' },
+    { k:'kingdom', n:'蚯蚓', d:'多細胞，沒有葉綠體，在土裡吃腐植質，會爬行。', p:{ '1':'b', '2':'b', '3':'b', '4':'b', '5':'b' }, c:'3-6-c2', m:'A1' },
+    { k:'plant', n:'地錢', d:'矮小貼地，長在潮濕的牆角，用假根固著。', p:{ '1':'b' }, c:'3-5-c1', m:'L1' },
+    { k:'plant', n:'腎蕨', d:'有根、莖、葉和維管束，葉背有孢子囊堆，不會開花。', p:{ '1':'a', '2':'b' }, c:'3-5-c2', m:'L2' },
+    { k:'plant', n:'筆筒樹', d:'高大，有維管束，葉背有孢子囊，沒有種子。', p:{ '1':'a', '2':'b' }, c:'3-5-c2', m:'L2' },
+    { k:'plant', n:'松', d:'有維管束，種子長在毬果的鱗片上，沒有果皮包住。', p:{ '1':'a', '2':'a', '3':'b' }, c:'3-5-c3', m:'L3' },
+    { k:'plant', n:'銀杏', d:'有維管束和種子，種子外面沒有果皮包住。', p:{ '1':'a', '2':'a', '3':'b' }, c:'3-5-c3', m:'L3' },
+    { k:'plant', n:'芒果', d:'會開花，果實裡包著一顆大種子。', p:{ '1':'a', '2':'a', '3':'a' }, c:'3-5-c4', m:'L3' },
+    { k:'vert', n:'鯨', d:'住在海裡，體溫恆定，用肺呼吸，用乳汁哺育幼鯨。', p:{ '1':'a', '2':'b' }, c:'3-6-c5', m:'A1' },
+    { k:'vert', n:'企鵝', d:'不會飛，體溫恆定，身上覆蓋羽毛。', p:{ '1':'a', '2':'a' }, c:'3-6-c5', m:'A2' },
+    { k:'vert', n:'蝙蝠', d:'會飛，體溫恆定，體表有毛，用乳汁哺育幼體。', p:{ '1':'a', '2':'b' }, c:'3-6-c5', m:'A2' },
+    { k:'vert', n:'鱷魚', d:'變溫，有堅硬的鱗甲，用肺呼吸，在岸上產有殼的卵。', p:{ '1':'b', '3':'a' }, c:'3-6-c4', m:'A5' },
+    { k:'vert', n:'海馬', d:'變溫，一生用鰓呼吸，用鰭游泳。', p:{ '1':'b', '3':'b', '4':'a' }, c:'3-6-c4', m:'A1' },
+    { k:'vert', n:'山椒魚', d:'變溫，皮膚濕潤沒有鱗片，幼體在水中用鰓呼吸。', p:{ '1':'b', '3':'b', '4':'b' }, c:'3-6-c4', m:'A5' }
+  ];
+
+  /* ---------- 佈景（原創紙片 SVG，三層視差） ---------- */
+  function uri(s){ return 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")'; }
+  $('pxFar').style.backgroundImage = uri('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120"><path d="M0 120 L70 40 L130 90 L210 20 L300 100 L360 50 L480 120 Z" fill="#B9D6C2" stroke="#3B2F2A" stroke-width="2"/><path d="M380 30 q0 -16 18 -14 q8 -12 24 -4 q18 -2 18 14 Z" fill="#fff" stroke="#3B2F2A" stroke-width="1.6"/><path d="M90 24 q0 -12 14 -10 q6 -10 18 -3 q14 -1 14 11 Z" fill="#fff" stroke="#3B2F2A" stroke-width="1.6"/></svg>');
+  $('pxMid').style.backgroundImage = uri('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120"><rect x="56" y="70" width="8" height="50" fill="#8C6239"/><path d="M30 80 L60 14 L90 80 Z" fill="#4FA36B" stroke="#3B2F2A" stroke-width="2"/><rect x="246" y="80" width="7" height="40" fill="#8C6239"/><circle cx="250" cy="66" r="26" fill="#6CC07A" stroke="#3B2F2A" stroke-width="2"/><path d="M140 120 q10 -26 30 -20 q14 -14 30 0 q18 -4 22 20 Z" fill="#8CC79A" stroke="#3B2F2A" stroke-width="2"/></svg>');
+  var OBS = [
+    '<svg viewBox="0 0 40 46" width="38" height="44"><path d="M4 4 H36 L31 44 H9 Z" fill="#fff" stroke="#3B2F2A" stroke-width="2.4"/><path d="M6 14 H34" stroke="#E8613C" stroke-width="4"/></svg>',
+    '<svg viewBox="0 0 46 40" width="44" height="38"><ellipse cx="23" cy="20" rx="20" ry="18" fill="#FFE9A8" stroke="#3B2F2A" stroke-width="2.4"/><ellipse cx="23" cy="20" rx="8" ry="7" fill="#EFE6D2" stroke="#3B2F2A" stroke-width="2"/></svg>'
+  ];
+  var run = $('run'), heroEl = $('runner'), msg = $('msg');
+  heroEl.innerHTML = PAPER.svg('qingge', 74, { label:'清哥' });
+
+  /* ---------- 遊戲狀態 ---------- */
+  var S = null, raf = 0;
+  function newGame(){
+    var pick = function(k, n){ return P3.shuffle(SPECS.filter(function(s){ return s.k === k; })).slice(0, n); };
+    S = { state:'run', score:0, combo:0, lives:3, list:P3.shuffle(pick('kingdom', 4).concat(pick('plant', 3), pick('vert', 3))), idx:-1,
+          node:'1', trail:[], y:0, vy:0, off:0, obs:[], gate:null, toGate:0, nextOb:1.2, last:0, wrong:{} };
+    run.querySelectorAll('.ob, .gate').forEach(function(e){ e.remove(); });
+    $('end').hidden = true; $('go').hidden = true; nextSpec();
+    paint(); S.last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    run.focus && run.focus();
+  }
+  function cur(){ return S.list[S.idx]; }
+  function nextSpec(){
+    S.idx++;
+    if(S.idx >= S.list.length) return over(true);
+    S.node = '1'; S.trail = []; S.toGate = 600; S.gate = null;
+    var sp = cur();
+    $('spec').hidden = false;
+    $('spec').innerHTML = '<span class="dim" style="font-size:.75rem">標本卡 ' + (S.idx + 1) + ' / ' + S.list.length + '｜' + KEYS[sp.k].name + '</span><br><b>' + sp.n + '</b>：' + sp.d;
+    $('fork').innerHTML = ''; $('fb').textContent = ''; showMsg('');
+    S.state = 'run'; paint();
+  }
+  function paint(){
+    $('sc').textContent = S.score;
+    $('combo').textContent = S.combo >= 2 ? '連續 ' + S.combo + ' 次' : '';
+    $('spn').textContent = '標本 ' + Math.min(S.idx + 1, S.list.length) + ' / ' + S.list.length;
+    $('lives').innerHTML = GAME.lifeHtml(S.lives);
+    $('trail').textContent = S.trail.length ? '走過的路：' + S.trail.join(' → ') : '';
+  }
+  function showMsg(t){ msg.innerHTML = t; msg.hidden = !t; }
+  function flash(k){ var f = $('flash'); f.className = 'flash'; void f.offsetWidth; f.className = 'flash ' + k; }
+
+  /* ---------- 跳躍 ---------- */
+  function jump(){ if(S && S.state === 'run' && S.y <= 0){ S.vy = 720; P3.sound.play('pop'); } }
+  run.addEventListener('pointerdown', function(e){ if(e.pointerType === 'mouse' && e.button !== 0) return; jump(); });
+  document.addEventListener('keydown', function(e){
+    if(!S || S.state === 'over') return;
+    if(e.key === ' ' || e.key === 'ArrowUp'){ if(e.target.closest && e.target.closest('button, a, input')) return; e.preventDefault(); jump(); }
+    if(S.state === 'fork' && (e.key === '1' || e.key === '2' || e.key === 'a' || e.key === 'b')){ var b = $('fork').querySelector('[data-k="' + ((e.key === '1' || e.key === 'a') ? 'a' : 'b') + '"]'); if(b && !b.disabled) b.click(); }
+  });
+
+  /* ---------- 主迴圈 ---------- */
+  function tick(t){
+    var dt = Math.min(.05, (t - S.last) / 1000); S.last = t;
+    var W = run.clientWidth, heroX = W * .12, heroW = heroEl.offsetWidth;
+    if(S.state === 'run'){
+      var v = 210 + S.idx * 12;
+      S.off += v * dt;
+      $('pxFar').style.backgroundPosition = (-S.off * .2) + 'px 0';
+      $('pxMid').style.backgroundPosition = (-S.off * .5) + 'px 0';
+      $('ground').style.backgroundPosition = (-S.off) + 'px 0';
+      /* 障礙物 */
+      if(!S.gate){
+        S.toGate -= v * dt; S.nextOb -= dt;
+        if(S.nextOb <= 0 && S.toGate > 260){
+          var o = document.createElement('div'); o.className = 'ob'; o.innerHTML = OBS[Math.random() < .5 ? 0 : 1];
+          run.appendChild(o); S.obs.push({ el:o, x:W + 10, w:40, h:40 }); S.nextOb = 1.3 + Math.random() * 1.3;
+        }
+        if(S.toGate <= 0){ var g = document.createElement('div'); g.className = 'gate'; run.appendChild(g); S.gate = { el:g, x:W + 10 }; }
+      }
+      S.obs = S.obs.filter(function(o){
+        o.x -= v * dt; o.el.style.left = o.x + 'px';
+        var overlap = o.x < heroX + heroW - 18 && o.x + o.w > heroX + 18;
+        if(overlap && S.y < o.h - 6 && !o.hit){ o.hit = true; S.score = Math.max(0, S.score - 5); heroEl.classList.remove('stumble'); void heroEl.offsetWidth; heroEl.classList.add('stumble'); P3.sound.play('ng'); flash('ng'); paint(); }
+        if(!o.passed && o.x + o.w < heroX){ o.passed = true; if(!o.hit){ S.score += 2; paint(); } }
+        if(o.x < -60){ o.el.remove(); return false; }
+        return true;
+      });
+      if(S.gate){
+        S.gate.x -= v * dt; S.gate.el.style.left = S.gate.x + 'px';
+        if(S.gate.x <= heroX + heroW + 20 && !S.obs.length) openFork();
+      }
+    }
+    /* 重力 */
+    if(S.y > 0 || S.vy > 0){ S.vy -= 1900 * dt; S.y = Math.max(0, S.y + S.vy * dt); if(S.y === 0) S.vy = 0; }
+    heroEl.style.bottom = (66 + S.y) + 'px';
+    if(S.state !== 'over') raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- 岔路 ---------- */
+  function openFork(){
+    S.state = 'fork'; S.y = 0; S.vy = 0;
+    var n = KEYS[cur().k].nodes[S.node];
+    showMsg('岔路！第 ' + S.node + ' 組');
+    $('fork').innerHTML = '<div class="q">哪一條路符合「' + cur().n + '」？</div>' +
+      ['a', 'b'].map(function(k, i){ return '<button type="button" data-k="' + k + '"><b>' + S.node + k + '</b>' + n[k][0] + '<span class="dim" style="font-size:.75rem;float:right">鍵 ' + (i + 1) + '</span></button>'; }).join('');
+    $('fork').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ choose(b); }); });
+    $('fork').scrollIntoView({ behavior:'smooth', block:'nearest' });
+    P3.sound.play('paper');
+  }
+  function choose(b){
+    if(S.state !== 'fork') return;
+    var sp = cur(), k = b.getAttribute('data-k'), n = KEYS[sp.k].nodes[S.node], right = sp.p[S.node] === k, fb = $('fb');
+    P3.record(sp.c, right, right ? '' : sp.m, 'keyrun-' + sp.n, 'game');
+    if(!right){
+      S.lives--; S.combo = 0; b.disabled = true; b.classList.remove('ng'); void b.offsetWidth; b.classList.add('ng');
+      P3.sound.play('ng'); flash('ng'); heroEl.classList.remove('stumble'); void heroEl.offsetWidth; heroEl.classList.add('stumble');
+      fb.className = 'fb ng'; fb.textContent = '✕ 被紙門彈回來了！' + sp.n + '不符合「' + n[k][0] + '」，再讀一次標本卡。';
+      paint();
+      if(S.lives <= 0) return setTimeout(function(){ over(false); }, 900);
+      return;
+    }
+    S.combo++; var add = 10 + (S.combo >= 3 ? 5 : 0); S.score += add;
+    b.classList.add('ok'); P3.sound.play('ok'); flash('ok');
+    S.trail.push(S.node + k);
+    var go = n[k][1];
+    $('fork').querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+    if(S.gate){ S.gate.el.remove(); S.gate = null; }
+    if(KEYS[sp.k].nodes[go]){
+      fb.className = 'fb ok'; fb.textContent = '○ 走對了！+' + add + (S.combo >= 3 ? '（連續加成）' : '') + '　路面彈出下一段……';
+      S.node = go; S.toGate = 520; S.state = 'run'; showMsg(''); paint();
+      setTimeout(function(){ if(S.state === 'run') $('fork').innerHTML = ''; }, 400);
+    } else {
+      S.score += 10; S.state = 'done';
+      fb.className = 'fb ok'; fb.innerHTML = '○ 抵達終點：<b>' + go + '</b>！+' + (add + 10);
+      showMsg('🏁 ' + sp.n + ' → <b>' + go + '</b><br><small>亂貼怪的錯標籤撕下來了！</small>'); P3.sound.play('stick');
+      paint();
+      setTimeout(function(){ if(S.state === 'done') nextSpec(); }, 1700);
+    }
+  }
+
+  /* ---------- 結束 ---------- */
+  function over(cleared){
+    S.state = 'over'; cancelAnimationFrame(raf);
+    $('fork').innerHTML = ''; $('go').hidden = false; $('go').textContent = '▶ 再跑一次';
+    showMsg(cleared ? '🎉 10 張標本卡全部跑完！' : '備用標籤用完了！');
+    var done = cleared ? S.list.length : S.idx;
+    GAME.finish({ game:'keyrun', score:S.score, el:$('end'), board:lb, again:newGame,
+      msg:(cleared ? '太厲害了，10 張標本卡全部找到正確的類群！' : '這回合完成了 ' + done + ' 張標本卡。') + '得到 <b>' + S.score + '</b> 分。走錯的岔路已經記下來，可以到補紙小舖複習。' });
+  }
+  $('go').addEventListener('click', newGame);
+  showMsg('按「開始跑！」出發');
+})();
+</script>
+</body>
+</html>

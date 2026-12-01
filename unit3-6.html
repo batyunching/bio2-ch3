@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-6 動物界｜剪影動物大遊行｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+</head>
+<body data-page="3-6" data-root="./">
+<main class="wrap unit-6">
+
+  <!-- 紙劇場舞台：布幕拉開 -->
+  <div class="stage mt" id="stage">
+    <div class="valance"></div>
+    <div class="curtain"></div><div class="curtain r"></div>
+    <div class="marquee">
+      <div class="no">STAGE 6 ・ 剪影動物大遊行</div>
+      <h1>3-6 動物界</h1>
+      <div class="pages">課本 p.95 起</div>
+    </div>
+    <div class="layer back" id="exhibits"></div>
+    <div class="floor"></div>
+    <div class="layer front" id="actors"></div>
+  </div>
+
+  <div class="unit-bar">
+    <div style="flex:1;min-width:220px">
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span>任務進度</span><span data-unit-progress-text>0 / 6</span></div>
+      <div class="meter" data-unit-progress="3-6"><i></i></div>
+    </div>
+    <div data-unit-badge style="display:flex;align-items:center;gap:8px"></div>
+  </div>
+
+  <div class="card mt" id="story"></div>
+
+  <!-- 任務 1 -->
+  <section class="card quest mt" id="3-6-c1" data-id="3-6-c1">
+    <div class="q-head"><span class="no">任務 1</span><h2>無脊椎與脊椎動物</h2><span class="q-state"></span></div>
+    <div class="cols">
+      <div class="read note">
+        <p>動物界的生物都是<b>多細胞</b>，細胞<b>沒有細胞壁</b>，要攝食其他生物獲得養分，大多能移動。</p>
+        <p>依身體<b>有沒有脊椎骨</b>，分成：</p>
+        <ul style="margin:0;padding-left:1.2em">
+          <li><b>無脊椎動物</b>：刺絲胞、扁形、軟體、環節、節肢、棘皮動物等，種類最多（光是昆蟲就有上百萬種）。</li>
+          <li><b>脊椎動物</b>：魚類、兩生類、爬蟲類、鳥類、哺乳類。</li>
+        </ul>
+        <p>分類要看<b>構造</b>，不是看住在哪裡：海星、水母住在海裡，卻不是魚。</p>
+      </div>
+      <div class="do">
+        <h3>🦴 動手做：遊行隊伍分兩排</h3>
+        <p style="font-size:.9rem">把動物分到「有脊椎骨」或「沒有脊椎骨」的隊伍。</p>
+        <div id="do1"></div>
+      </div>
+    </div>
+    <button class="btn got"></button>
+  </section>
+
+  <!-- 任務 2 -->
+  <section class="card quest mt" id="3-6-c2" data-id="3-6-c2">
+    <div class="q-head"><span class="no">任務 2</span><h2>刺絲胞、扁形、軟體、環節動物</h2><span class="q-state"></span></div>
+    <div class="cols">
+      <div class="read note">
+        <table class="tb">
+          <tr><th>類別</th><th>主要特徵</th><th>例子</th></tr>
+          <tr><td><b>刺絲胞動物</b></td><td>觸手上有<b>刺絲胞</b>，可捕捉獵物</td><td>水母、珊瑚、海葵</td></tr>
+          <tr><td><b>扁形動物</b></td><td>身體<b>扁平</b>，有的寄生</td><td>渦蟲、絛蟲</td></tr>
+          <tr><td><b>軟體動物</b></td><td>身體<b>柔軟不分節</b>，多數有殼</td><td>蝸牛、文蛤、烏賊、章魚</td></tr>
+          <tr><td><b>環節動物</b></td><td>身體由許多<b>環節</b>構成</td><td>蚯蚓、水蛭、沙蠶</td></tr>
+        </table>
+        <p>軟體動物不一定有殼：章魚沒有殼，烏賊的殼退化在身體裡。</p>
+      </div>
+      <div class="do">
+        <h3>🎭 動手做：四隊入場</h3>
+        <p style="font-size:.9rem">把每種動物送到正確的隊伍。</p>
+        <div id="do2"></div>
+      </div>
+    </div>
+    <button class="btn got"></button>
+  </section>
+
+  <!-- 任務 3 -->
+  <section class="card quest mt" id="3-6-c3" data-id="3-6-c3">
+    <div class="q-head"><span class="no">任務 3</span><h2>節肢與棘皮動物</h2><span class="q-state"></span></div>
+    <div class="cols">
+      <div class="read note">
+        <p><b>節肢動物</b>是種類最多的動物：有<b>外骨骼</b>，身體和<b>附肢（腳）都分節</b>，長大時要<b>蛻皮</b>。</p>
+        <table class="tb" style="font-size:.86rem">
+          <tr><th>類群</th><th>特徵</th><th>例子</th></tr>
+          <tr><td>昆蟲類</td><td>頭、胸、腹三部分，<b>3 對足</b>，多有翅</td><td>蝴蝶、蜜蜂、蟑螂</td></tr>
+          <tr><td>甲殼類</td><td>多住水中，有堅硬外殼</td><td>蝦、螃蟹</td></tr>
+          <tr><td>蛛形類</td><td>頭胸部和腹部，<b>4 對足</b></td><td>蜘蛛、蠍子</td></tr>
+          <tr><td>多足類</td><td>身體很多節，腳很多</td><td>蜈蚣、馬陸</td></tr>
+        </table>
+        <p><b>棘皮動物</b>體表有<b>棘</b>，用<b>管足</b>移動，全部住在海中，例如海星、海膽、海參。</p>
+      </div>
+      <div class="do">
+        <h3>🕷 動手做：節肢動物點名</h3>
+        <p style="font-size:.9rem">亂貼怪說「蜘蛛是昆蟲」！把每種動物送到正確的類群。</p>
+        <div id="do3"></div>
+      </div>
+    </div>
+    <button class="btn got"></button>
+  </section>
+
+  <!-- 任務 4 -->
+  <section class="card quest mt" id="3-6-c4" data-id="3-6-c4">
+    <div class="q-head"><span class="no">任務 4</span><h2>魚類與兩生類</h2><span class="q-state"></span></div>
+    <div class="cols">
+      <div class="read note">
+        <p><b>魚類</b>：終生住在水中，用<b>鰓</b>呼吸、用<b>鰭</b>游泳，體表大多有<b>鱗片</b>，是變溫動物，多數在水中產卵。</p>
+        <p><b>兩生類</b>：例如青蛙、蟾蜍、山椒魚。</p>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>幼體（蝌蚪）在水中用<b>鰓</b>呼吸，經過<b>變態</b>成為成體，用<b>肺和皮膚</b>呼吸。</li>
+          <li>皮膚<b>濕潤裸露</b>、沒有鱗片，需要住在水邊潮濕處。</li>
+          <li>變溫動物，在水中產<b>沒有殼的卵</b>。</li>
+        </ul>
+      </div>
+      <div class="do">
+        <h3>🐸 動手做：青蛙變變變</h3>
+        <p style="font-size:.9rem">把青蛙的成長過程依照順序排好。</p>
+        <div id="do4"></div>
+      </div>
+    </div>
+    <button class="btn got"></button>
+  </section>
+
+  <!-- 任務 5 -->
+  <section class="card quest mt" id="3-6-c5" data-id="3-6-c5">
+    <div class="q-head"><span class="no">任務 5</span><h2>爬蟲類、鳥類、哺乳類</h2><span class="q-state"></span></div>
+    <div class="cols">
+      <div class="read note">
+        <p><b>爬蟲類</b>：體表有<b>鱗片或甲</b>，用肺呼吸，變溫，產<b>有殼的卵</b>，能在陸地上生活。例如蛇、蜥蜴、龜、鱷魚。</p>
+        <p><b>鳥類</b>：體表有<b>羽毛</b>（鳥類獨有），前肢變成翅膀，<b>恆溫</b>，產有殼的卵。企鵝、鴕鳥不會飛，也是鳥。</p>
+        <p><b>哺乳類</b>：體表有<b>毛</b>，<b>恆溫</b>，大多<b>胎生</b>，用<b>乳汁哺育</b>幼體。蝙蝠會飛、鯨住海裡，都是哺乳類；鴨嘴獸會產卵，但用乳汁哺育，也是哺乳類。</p>
+      </div>
+      <div class="do">
+        <h3>🎪 動手做：剪影大集合</h3>
+        <p style="font-size:.9rem">把每種動物送到正確的類別。小心陷阱題！</p>
+        <div id="do5"></div>
+      </div>
+    </div>
+    <button class="btn got"></button>
+  </section>
+
+  <!-- 任務 6 -->
+  <section class="card quest mt" id="3-6-c6" data-id="3-6-c6">
+    <div class="q-head"><span class="no">任務 6</span><h2>脊椎動物五大類比較</h2><span class="q-state"></span></div>
+    <div class="cols">
+      <div class="read note">
+        <table class="tb" style="font-size:.84rem">
+          <tr><th>類別</th><th>體表</th><th>呼吸</th><th>體溫</th><th>生殖</th></tr>
+          <tr><td>魚類</td><td>鱗片</td><td>鰓</td><td>變溫</td><td>卵生（多在水中）</td></tr>
+          <tr><td>兩生類</td><td>濕潤裸露的皮膚</td><td>幼體鰓；成體肺＋皮膚</td><td>變溫</td><td>卵生（卵無殼，水中）</td></tr>
+          <tr><td>爬蟲類</td><td>鱗片或甲</td><td>肺</td><td>變溫</td><td>卵生（卵有殼）</td></tr>
+          <tr><td>鳥類</td><td>羽毛</td><td>肺</td><td><b>恆溫</b></td><td>卵生（卵有殼）</td></tr>
+          <tr><td>哺乳類</td><td>毛</td><td>肺</td><td><b>恆溫</b></td><td>多為胎生，哺乳</td></tr>
+        </table>
+        <p>只有<b>鳥類和哺乳類</b>是恆溫動物。</p>
+      </div>
+      <div class="do">
+        <h3>🛤 動手做：脊椎動物檢索岔路</h3>
+        <p style="font-size:.9rem">拿著動物標本卡，在每個岔路選出正確的那條路。</p>
+        <div id="do6"></div>
+      </div>
+    </div>
+    <button class="btn got"></button>
+  </section>
+
+  <!-- 收工挑戰 -->
+  <section class="card mt" style="text-align:center">
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+      <span class="cut" id="finJuan"></span>
+      <div style="text-align:left">
+        <h2 style="margin:0">收工挑戰｜剪影動物大遊行</h2>
+        <p class="dim" style="margin:0">卷卷館長出 5 題，答對 4 題就能拿到「剪影貼紙」。有 3 張備用標籤可以用。</p>
+      </div>
+    </div>
+    <button class="btn mt" id="btnFinale">▶ 開始收工挑戰</button>
+  </section>
+
+  <!-- 隨課重點 -->
+  <section class="card note mt points">
+    <h2>📌 隨課重點</h2>
+    <ol>
+      <li>動物界：多細胞、沒有細胞壁、攝食其他生物；依有無脊椎骨分成無脊椎動物和脊椎動物。</li>
+      <li>刺絲胞動物（水母、珊瑚）、扁形動物（渦蟲、絛蟲）、軟體動物（蝸牛、烏賊、章魚）、環節動物（蚯蚓、水蛭）。</li>
+      <li>節肢動物：外骨骼、身體與附肢分節、會蛻皮；昆蟲 3 對足、蛛形類 4 對足、甲殼類（蝦蟹）、多足類（蜈蚣）。棘皮動物：體表有棘、管足、全部海生。</li>
+      <li>魚類用鰓呼吸；兩生類幼體用鰓、成體用肺和皮膚，皮膚濕潤裸露，經過變態。</li>
+      <li>爬蟲類有鱗甲、產有殼的卵；鳥類有羽毛；哺乳類有毛、用乳汁哺育幼體（鴨嘴獸卵生也是哺乳類）。</li>
+      <li>恆溫動物只有鳥類和哺乳類；分類看構造，不看會不會飛或住在哪裡（鯨、蝙蝠是哺乳類）。</li>
+    </ol>
+  </section>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/exhibits.js"></script>
+<script src="js/common.js"></script>
+<script src="data/selfcheck.js"></script>
+<script src="data/myths.js"></script>
+<script src="js/unit.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+
+  /* 舞台佈景：被亂貼怪貼錯標籤的展示品（後層）＋角色（前層） */
+  EXHIBITS.show($('exhibits'), [['whale', '魚類'], ['bat', '鳥類'], ['spider', '昆蟲']]);
+  $('actors').innerHTML = 
+    '<span class="sway">' + PAPER.svg('juanjuan', 92, { label:'卷卷館長' }) + '</span>' +
+    '<span class="hop">' + PAPER.svg('qingge', 100, { label:'清哥' }) + '</span>' +
+    '<span class="hop">' + PAPER.svg('pogi', 64, { label:'波吉博士' }) + '</span>' +
+    '<span class="hop">' + PAPER.svg('luantie', 78, { label:'亂貼怪' }) + '</span>';
+  $('finJuan').innerHTML = PAPER.svg('juanjuan', 76);
+
+  /* 開場小劇場 */
+  P3.talk($('story'), [
+    { who:'波吉博士', t:'布幕後面正在準備<b>剪影動物大遊行</b>！只看影子，你能認出牠們是哪一類嗎？' },
+    { who:'亂貼怪', t:'簡單！住海裡的鯨是「魚類」，會飛的蝙蝠是「鳥類」，腳很多的蜘蛛是「昆蟲」！' },
+    { who:'清哥', t:'蝙蝠會飛，所以是鳥嗎？', choice:[
+      { t:'是，會飛就是鳥', say:[{ who:'卷卷館長', t:'這就是亂貼怪的陷阱！蝙蝠有毛、胎生、用乳汁哺育幼體，是<b>哺乳類</b>。' }] },
+      { t:'不一定，要看構造特徵', say:[{ who:'卷卷館長', mood:'wow', t:'說得好！蝙蝠有毛、用乳汁哺育幼體，是會飛的<b>哺乳類</b>。' }] }
+    ] },
+    { who:'卷卷館長', t:'完成 6 個任務，認識<b>動物界</b>，再通過收工挑戰，就能得到<b>剪影貼紙</b>。' }
+  ]);
+
+  /* 任務 1：有無脊椎骨 */
+  P3U.classify($('do1'), [
+    { t:'海馬', bin:'yes', why:'海馬是魚類。' }, { t:'蛇', bin:'yes' }, { t:'青蛙', bin:'yes' }, { t:'蝙蝠', bin:'yes' },
+    { t:'海星', bin:'no' }, { t:'烏賊', bin:'no', why:'烏賊是軟體動物。' }, { t:'蜘蛛', bin:'no' }, { t:'珊瑚', bin:'no' }
+  ], [{ id:'yes', name:'脊椎動物' }, { id:'no', name:'無脊椎動物' }],
+  function(miss){ P3.toast(miss ? '分完了！錯了 ' + miss + ' 次' : '一次全對！'); },
+  { hint:function(t){ return { '海馬':'提示：海馬是一種魚。', '烏賊':'提示：烏賊和章魚是親戚。', '海星':'提示：住在海裡不一定是魚。' }[t] || ''; } });
+
+  /* 任務 2：四類無脊椎動物 */
+  P3U.classify($('do2'), [
+    { t:'水母', bin:'cni' }, { t:'珊瑚', bin:'cni' }, { t:'海葵', bin:'cni' },
+    { t:'渦蟲', bin:'flat' }, { t:'絛蟲', bin:'flat' },
+    { t:'蝸牛', bin:'mol' }, { t:'章魚', bin:'mol', why:'章魚沒有殼，但身體柔軟不分節，是軟體動物。' }, { t:'文蛤', bin:'mol' },
+    { t:'蚯蚓', bin:'ann' }, { t:'水蛭', bin:'ann' }
+  ], [{ id:'cni', name:'刺絲胞動物' }, { id:'flat', name:'扁形動物' }, { id:'mol', name:'軟體動物' }, { id:'ann', name:'環節動物' }],
+  function(miss){ P3.toast(miss ? '入場完成！錯了 ' + miss + ' 次' : '一次全對！'); });
+
+  /* 任務 3：節肢與棘皮 */
+  P3U.classify($('do3'), [
+    { t:'蝴蝶', bin:'ins' }, { t:'蜜蜂', bin:'ins' },
+    { t:'蝦', bin:'cru' }, { t:'螃蟹', bin:'cru' },
+    { t:'蜘蛛', bin:'ara', why:'蜘蛛有 4 對足，不是昆蟲。' }, { t:'蠍子', bin:'ara' },
+    { t:'蜈蚣', bin:'myr' },
+    { t:'海星', bin:'ech' }, { t:'海膽', bin:'ech' }
+  ], [{ id:'ins', name:'昆蟲類' }, { id:'cru', name:'甲殼類' }, { id:'ara', name:'蛛形類' }, { id:'myr', name:'多足類' }, { id:'ech', name:'棘皮動物' }],
+  function(miss){ P3.toast('昆蟲 3 對足，蜘蛛 4 對足！'); },
+  { hint:function(t){ return { '蜘蛛':'提示：數數看蜘蛛有幾對腳？', '蜈蚣':'提示：蜈蚣的腳非常多。' }[t] || ''; } });
+
+  /* 任務 4：青蛙變態 */
+  P3U.ladder($('do4'), ['在水中產下沒有殼的卵', '孵出蝌蚪，用鰓呼吸', '長出後腳', '長出前腳', '尾巴縮短消失，成蛙用肺和皮膚呼吸'], null,
+    { tip:'按住步驟拖曳，或用 ▲▼ 移動，由「最先」排到「最後」。', done:'這個過程叫做「變態」，兩生類從水中走上陸地！' });
+
+  /* 任務 5：三類（陷阱題） */
+  P3U.classify($('do5'), [
+    { t:'海龜', bin:'rep' }, { t:'鱷魚', bin:'rep', why:'鱷魚有鱗甲、用肺呼吸、產有殼的卵。' }, { t:'蜥蜴', bin:'rep' },
+    { t:'企鵝', bin:'bird', why:'企鵝不會飛，但有羽毛，是鳥類。' }, { t:'鴕鳥', bin:'bird' },
+    { t:'鯨', bin:'mam', why:'鯨用肺呼吸、胎生哺乳。' }, { t:'蝙蝠', bin:'mam' }, { t:'鴨嘴獸', bin:'mam', why:'鴨嘴獸會產卵，但有毛、用乳汁哺育幼體。' }
+  ], [{ id:'rep', name:'爬蟲類' }, { id:'bird', name:'鳥類' }, { id:'mam', name:'哺乳類' }],
+  function(miss){ P3.toast(miss ? '遊行完成！錯了 ' + miss + ' 次' : '陷阱題全部過關！'); },
+  { hint:function(t){ return { '企鵝':'提示：企鵝身上有什麼？', '蝙蝠':'提示：會飛不代表是鳥。', '鯨':'提示：鯨用什麼呼吸？', '鴨嘴獸':'提示：牠用乳汁餵小孩。' }[t] || ''; } });
+
+  /* 任務 6：脊椎動物檢索岔路 */
+  P3U.keyWalk($('do6'), {
+    '1': { a:['恆溫動物', '2'], b:['變溫動物', '3'] },
+    '2': { a:['體表有羽毛', '鳥類'], b:['體表有毛，用乳汁哺育幼體', '哺乳類'] },
+    '3': { a:['體表有鱗片或甲，用肺呼吸，產有殼的卵', '爬蟲類'], b:['產沒有殼的卵', '4'] },
+    '4': { a:['終生用鰓呼吸，用鰭游泳', '魚類'], b:['皮膚濕潤裸露，幼體用鰓、成體用肺', '兩生類'] }
+  }, [
+    { name:'鯨', desc:'住在海裡，體溫恆定，用肺呼吸，胎生並用乳汁哺育幼鯨。', path:{ '1':'a', '2':'b' }, why:{ '1':'鯨的體溫恆定。', '2':'鯨用乳汁哺育幼體。' } },
+    { name:'企鵝', desc:'不會飛，體溫恆定，身上覆蓋羽毛。', path:{ '1':'a', '2':'a' }, why:{ '1':'企鵝的體溫恆定。', '2':'企鵝身上是羽毛。' } },
+    { name:'海龜', desc:'體溫會隨環境改變，有硬甲，用肺呼吸，上岸產有殼的卵。', path:{ '1':'b', '3':'a' }, why:{ '1':'海龜是變溫動物。', '3':'海龜產有殼的卵。' } },
+    { name:'海馬', desc:'體溫會隨環境改變，一生用鰓呼吸，用鰭游泳。', path:{ '1':'b', '3':'b', '4':'a' }, why:{ '1':'海馬是變溫動物。', '3':'海馬的卵沒有殼。', '4':'海馬一生用鰓呼吸。' } },
+    { name:'山椒魚', desc:'體溫會隨環境改變，皮膚濕潤沒有鱗片，幼體在水中用鰓呼吸。', path:{ '1':'b', '3':'b', '4':'b' }, why:{ '1':'山椒魚是變溫動物。', '3':'山椒魚的卵沒有殼。', '4':'山椒魚名字有「魚」，但牠是兩生類。' } }
+  ]);
+
+  P3U.initQuests();
+
+  /* 收工挑戰：從這座舞台的全部檢核題抽 5 題 */
+  var pool = [];
+  P3.CARDS['3-6'].forEach(function(cid){ (SELFCHECK[cid] || []).forEach(function(q, k){ pool.push({ q:q.q, o:q.o, a:q.a, e:q.e, m:q.m, c:cid, id:cid + '-s' + k }); }); });
+  $('btnFinale').addEventListener('click', function(){ P3U.finale({ unit:'3-6', pool:pool }); });
+})();
+</script>
+</body>
+</html>

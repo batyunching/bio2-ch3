@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紙片遊樂場｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+</head>
+<body data-page="games" data-root="../">
+<main class="wrap unit-7">
+  <section class="card mt">
+    <div class="game-hero" style="grid-template-columns:auto 1fr">
+      <span class="cut gh-ic" id="heroIc"></span>
+      <div>
+        <span class="gh-code">PAPER PLAYGROUND</span>
+        <h1>紙片遊樂場</h1>
+        <p>把第3章學到的分類本領拿來玩！每款遊戲都有<b>班級排行榜</b>，拿到 <b>100 分以上</b>就能得到遊戲貼紙。答錯的地方會記下來，之後可以到補紙小舖複習。</p>
+      </div>
+    </div>
+    <div class="mt" id="talk"></div>
+  </section>
+
+  <section class="mt">
+    <div class="games-grid" id="grid"></div>
+  </section>
+</main>
+<script src="../js/paper.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  $('heroIc').innerHTML = PAPER.svg('sp_park', 96);
+  P3.talk($('talk'), [
+    { who:'清哥', mood:'wow', t:'哇，遊樂場的布幕都拉開了！' },
+    { who:'亂貼怪', t:'嘿嘿，這裡的生物標籤我也貼亂了喔～看你能不能一邊玩、一邊全部貼回去！' }
+  ]);
+  function paint(){
+    $('grid').innerHTML = GAME.list.map(function(g){
+      var ready = P3.isReady('games/' + g.href), best = BOARD.best(g.id), has = P3.badges.has(g.badge);
+      var b = P3.BADGE_LIST.filter(function(x){ return x.id === g.badge; })[0];
+      return '<a class="gcard" href="' + g.href + '" data-ready="' + (ready ? 1 : 0) + '" style="--gc:' + g.color + '">' +
+        (ready ? '' : '<span class="ribbon">製作中</span>') +
+        '<div class="gc-top"><span class="cut">' + PAPER.svg(g.icon, 64) + '</span><div><h2>' + g.name + '</h2><span class="gc-sub">' + g.sub + '</span></div></div>' +
+        '<p>' + g.how + '</p>' +
+        '<div class="gc-foot"><span>' + (g.id === 'bingo' ? '全班遊戲' : '最高分 ' + best) + '</span><span class="stickers" title="' + b.how + '" style="display:inline-flex;align-items:center;gap:4px"><span class="st' + (has ? '' : ' off') + '" style="display:inline-block">' + PAPER.svg('sticker', 34, { color:b.color, text:b.text }) + '</span>' + (has ? '已得到' : '') + '</span></div></a>';
+    }).join('');
+    $('grid').querySelectorAll('.gcard').forEach(function(a){
+      a.addEventListener('click', function(e){ if(a.getAttribute('data-ready') !== '1'){ e.preventDefault(); P3.sound.play('ng'); P3.toast('這款遊戲還在製作中，先玩其他已開放的遊戲吧！'); } });
+    });
+  }
+  paint();
+  if(window.BIO_ACCOUNT && BIO_ACCOUNT.ready) BIO_ACCOUNT.ready.then(function(){ setTimeout(paint, 300); }, function(){});
+})();
+</script>
+</body>
+</html>

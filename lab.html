@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>實驗台｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+<style>
+.keytable{ width:100%; border-collapse:collapse; background:#fff; font-size:.95rem; }
+.keytable td{ border-bottom:1.5px dashed #C9B793; padding:6px 8px; vertical-align:top; }
+.keytable td:last-child{ text-align:right; white-space:nowrap; color:var(--dim); }
+.keytable tr.b td{ border-bottom:2px solid var(--ink); }
+.stepline{ font:700 .9rem var(--title); color:var(--ud); }
+.donechips span{ background:#CDEBD4; }
+.fern [data-part]{ transition:filter .3s; }
+.fern [data-part].hl{ filter:drop-shadow(0 0 4px #F7C548) drop-shadow(0 0 8px #F7C548); }
+.fern .hs{ opacity:.92; }
+@media (max-width:520px){ .fern .hs{ width:34px; height:34px; margin:-17px 0 0 -17px; font-size:.85rem; } }
+.zoomnav{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.zoomnav span{ border:2px solid var(--ink); border-radius:999px; padding:2px 10px; font:700 .8rem var(--title); background:var(--paper); opacity:.45; }
+.zoomnav span.on{ opacity:1; background:#F7C548; }
+</style>
+</head>
+<body data-page="lab" data-root="./">
+<main class="wrap unit-2">
+  <section class="card mt">
+    <div class="page-hero">
+      <span class="cut" id="heroIc"></span>
+      <div>
+        <span class="gh-code">實驗台｜動手做、仔細看</span>
+        <h1>兩張實驗桌，等你來操作</h1>
+        <p><b>實驗 3-1 自己蓋路</b>：挑選相對特徵，親手做出一份二分檢索表，再用它幫標本卡找名字。<br><b>實驗 3-2 蕨類的觀察</b>：點開蕨類的每個部位，用放大鏡看看葉背的小褐點到底是什麼。兩個實驗都完成，就能拿到「觀察達人」貼紙。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="seg mt" id="labSeg"><button data-v="31" aria-pressed="true">🧪 實驗 3-1 自己蓋路 <span id="st31"></span></button><button data-v="32">🌿 實驗 3-2 蕨類的觀察 <span id="st32"></span></button></div>
+
+  <!-- 實驗 3-1 -->
+  <section id="lab31">
+    <section class="card mt">
+      <h2 style="margin-top:0">實驗 3-1　自己蓋路：做一份二分檢索表</h2>
+      <p>桌上有 6 張標本卡。每一次，選一組<b>相對特徵</b>（同一個項目的兩種情形，像「有脊椎骨／沒有脊椎骨」），把一群生物分成兩邊。一直分到每一邊都只剩一種生物，檢索表就蓋好了。</p>
+      <div class="lab-cards" id="cards31"></div>
+    </section>
+    <section class="card mt" id="build"></section>
+    <section class="card mt" id="tableBox" hidden>
+      <h3 style="margin-top:0">📋 我的二分檢索表</h3>
+      <table class="keytable" id="keyTable"></table>
+      <div class="btns mt" id="tableBtns"></div>
+    </section>
+    <section class="card mt" id="walkBox" hidden>
+      <h3 style="margin-top:0">🚶 用自己的檢索表走一次</h3>
+      <p class="dim" style="margin-top:0">標本卡的標籤被拿掉了！照著你的檢索表一步一步選，幫每張標本卡找回名字。</p>
+      <div id="walk"></div>
+    </section>
+  </section>
+
+  <!-- 實驗 3-2 -->
+  <section id="lab32" hidden>
+    <section class="card mt">
+      <h2 style="margin-top:0">實驗 3-2　蕨類的觀察</h2>
+      <p>這是一株從校園牆角挖出來的蕨類（像腎蕨）。點閃爍的圓點，看看每個部位的名字和特徵。5 個部位都看過以後，放大鏡就會打開。</p>
+      <div class="fern" id="fern"></div>
+      <div class="card note mt" id="partInfo" aria-live="polite"><b>👆 先點一個黃色圓點。</b></div>
+    </section>
+    <section class="card mt" id="lensBox" hidden>
+      <h3 style="margin-top:0">🔍 放大鏡：葉背的小褐點</h3>
+      <div class="lens"><div class="circle" id="lensC"></div><div><div class="zoomnav" id="zoomNav"></div><div id="lensT" class="mt"></div><div class="btns mt"><button class="btn small" id="zoomIn">🔍 再放大一點</button><button class="btn ghost small" id="zoomOut">縮小</button></div></div></div>
+    </section>
+    <section class="card mt" id="recBox" hidden>
+      <h3 style="margin-top:0">📝 觀察紀錄：蓋印章</h3>
+      <p class="dim" style="margin-top:0">根據你剛剛的觀察，判斷每句話對不對。錯的句子會排到後面再考一次。</p>
+      <div id="rec"></div>
+    </section>
+  </section>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/common.js"></script>
+<script src="js/unit.js"></script>
+<script src="js/fern.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  $('heroIc').innerHTML = PAPER.svg('sp_lab', 120);
+
+  function finishLab(which){
+    var key = 'lab' + which;
+    P3.store.set(key, true);
+    P3.rewardOnce(key, 15, '實驗 ' + (which === '31' ? '3-1' : '3-2') + ' 完成');
+    if(P3.store.get('lab31', false) && P3.store.get('lab32', false)) P3.badges.add('lab', '觀察達人');
+    paintStatus();
+  }
+  function paintStatus(){
+    $('st31').textContent = P3.store.get('lab31', false) ? '✅' : '';
+    $('st32').textContent = P3.store.get('lab32', false) ? '✅' : '';
+  }
+  $('labSeg').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    $('labSeg').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
+    P3.sound.play('sel'); var v = b.getAttribute('data-v');
+    $('lab31').hidden = v !== '31'; $('lab32').hidden = v !== '32';
+  }); });
+
+  /* ================= 實驗 3-1 自己蓋路 ================= */
+  var ORG = {
+    '麻雀': { look:'會飛的小鳥，身上長滿羽毛，有 2 隻腳。' },
+    '鯉魚': { look:'在水裡游，用鰭划水，身上有鱗片。' },
+    '青蛙': { look:'皮膚光滑濕潤，後腳很長，會跳。' },
+    '蝴蝶': { look:'有 2 對翅膀、3 對足，頭上有觸角。' },
+    '蜘蛛': { look:'有 4 對足，會結網，沒有翅膀。' },
+    '蚯蚓': { look:'身體細長、一節一節，沒有腳，皮膚濕潤。' }
+  };
+  var NAMES = Object.keys(ORG);
+  /* 特徵：a 是「有」那一邊；has 列出符合 a 的生物。bad 是不適合用的特徵 */
+  var FEATS = [
+    { id:'spine', a:'有脊椎骨', b:'沒有脊椎骨', has:['麻雀', '鯉魚', '青蛙'] },
+    { id:'wing',  a:'有翅膀', b:'沒有翅膀', has:['麻雀', '蝴蝶'] },
+    { id:'feather', a:'體表有羽毛', b:'體表沒有羽毛', has:['麻雀'] },
+    { id:'fin',   a:'用鰭游泳', b:'不用鰭游泳', has:['鯉魚'] },
+    { id:'legs',  a:'有腳（足）', b:'沒有腳（足）', has:['麻雀', '青蛙', '蝴蝶', '蜘蛛'] },
+    { id:'six',   a:'有 3 對足', b:'沒有 3 對足', has:['蝴蝶'] },
+    { id:'eight', a:'有 4 對足', b:'沒有 4 對足', has:['蜘蛛'] },
+    { id:'moist', a:'皮膚裸露、濕潤', b:'皮膚不是裸露濕潤的', has:['青蛙', '蚯蚓'] },
+    { id:'cute',  a:'長得很可愛', b:'長得不可愛', bad:'「可愛」每個人的看法不一樣，同一隻生物可能有人說可愛、有人說不可愛。檢索表的特徵要<b>看得出來、不因人而異</b>。' },
+    { id:'big',   a:'體型很大', b:'體型很小', bad:'「大」和「小」沒有標準：麻雀和蝴蝶比是大，和鯉魚比又小了。檢索表要用<b>客觀、看得出來</b>的特徵，例如有沒有翅膀。' },
+    { id:'mix',   a:'有翅膀', b:'會游泳', bad:'「有翅膀」和「會游泳」不是同一個項目的兩種情形。相對特徵要成對，例如「有翅膀／沒有翅膀」。' }
+  ];
+  var B;   /* 建造狀態 */
+  function resetBuild(){
+    B = { next:2, key:{}, queue:[{ id:'1', list:NAMES.slice() }], used:{}, path:{}, rows:[] };
+    NAMES.forEach(function(n){ B.path[n] = {}; });
+    $('tableBox').hidden = true; $('walkBox').hidden = true;
+    renderBuild();
+  }
+  $('cards31').innerHTML = NAMES.map(function(n){ return '<span title="' + ORG[n].look + '">' + n + '</span>'; }).join('');
+  function renderBuild(){
+    if(!B.queue.length) return finishBuild();
+    var g = B.queue[0];
+    var doneN = NAMES.filter(function(n){ return B.rows.some(function(r){ return r.a[1] === n || r.b[1] === n; }); });
+    $('build').innerHTML = '<div class="stepline">第 ' + g.id + ' 組（還有 ' + B.queue.length + ' 群要分）</div>' +
+      '<div class="groupbox mt"><b>這一群：</b><div class="lab-cards mt">' + g.list.map(function(n){ return '<span>' + n + '</span>'; }).join('') + '</div>' +
+      '<div class="dim" style="font-size:.85rem;margin-top:6px">' + g.list.map(function(n){ return '<b>' + n + '</b>：' + ORG[n].look; }).join('<br>') + '</div></div>' +
+      '<p style="font-weight:700;margin:.8em 0 0">選一組相對特徵，把這一群分成兩邊：</p>' +
+      '<div class="feats">' + FEATS.map(function(f){ return '<button type="button" data-f="' + f.id + '">' + f.a + '／' + f.b + '</button>'; }).join('') + '</div>' +
+      '<div class="fb" id="bfb" aria-live="polite"></div>' +
+      (doneN.length ? '<p class="dim" style="font-size:.85rem">已經分出來：</p><div class="lab-cards donechips">' + doneN.map(function(n){ return '<span>' + n + '</span>'; }).join('') + '</div>' : '') +
+      (B.rows.length ? '<div class="btns mt"><button class="btn ghost small" id="restart">↺ 全部重來</button></div>' : '');
+    if($('restart')) $('restart').addEventListener('click', resetBuild);
+    $('build').querySelectorAll('[data-f]').forEach(function(b){ b.addEventListener('click', function(){ pick(b, b.getAttribute('data-f')); }); });
+  }
+  function pick(btn, fid){
+    var f = FEATS.filter(function(x){ return x.id === fid; })[0], g = B.queue[0], fb = $('bfb');
+    function no(html, myth){ btn.classList.remove('ng'); void btn.offsetWidth; btn.classList.add('ng'); P3.sound.play('ng'); fb.className = 'fb ng'; fb.innerHTML = '✕ ' + html; if(myth) P3.record('3-2-c4', false, myth, 'lab31-' + fid, 'lab'); }
+    if(f.bad) return no(f.bad, 'C9');
+    var A = g.list.filter(function(n){ return f.has.indexOf(n) >= 0; }), Bn = g.list.filter(function(n){ return f.has.indexOf(n) < 0; });
+    if(!A.length || !Bn.length) return no('這一群生物在「' + f.a + '」這一點上<b>全部都' + (A.length ? '有' : '沒有') + '</b>，分不成兩邊。換一組能把牠們分開的特徵。');
+    P3.sound.play('paper'); P3.record('3-2-c4', true, '', 'lab31-' + fid, 'lab');
+    B.queue.shift();
+    function side(list){ if(list.length === 1) return list[0]; var id = String(B.next++); B.queue.push({ id:id, list:list }); return id; }
+    var ga = side(A), gb = side(Bn);
+    A.forEach(function(n){ B.path[n][g.id] = 'a'; }); Bn.forEach(function(n){ B.path[n][g.id] = 'b'; });
+    B.key[g.id] = { a:[f.a, ga], b:[f.b, gb] };
+    B.rows.push({ id:g.id, a:[f.a, ga], b:[f.b, gb] });
+    renderTable();
+    renderBuild();
+  }
+  function renderTable(){
+    var rows = B.rows.slice().sort(function(x, y){ return x.id - y.id; });
+    function to(v){ return /^\d+$/.test(v) ? '…… 到第 ' + v + ' 組' : '…… <b style="color:var(--ink)">' + v + '</b>'; }
+    $('keyTable').innerHTML = rows.map(function(r){ return '<tr><td>' + r.id + 'a</td><td>' + r.a[0] + '</td><td>' + to(r.a[1]) + '</td></tr><tr class="b"><td>' + r.id + 'b</td><td>' + r.b[0] + '</td><td>' + to(r.b[1]) + '</td></tr>'; }).join('');
+    $('tableBox').hidden = false;
+  }
+  function finishBuild(){
+    P3.sound.play('win');
+    $('build').innerHTML = '<div class="fb ok">○ 6 種生物都分開了！你用了 ' + B.rows.length + ' 組相對特徵，蓋好一份二分檢索表。<br>想一想：6 種生物、每次分成兩邊，為什麼剛好需要 5 組？</div>';
+    $('tableBtns').innerHTML = '<button class="btn" id="walkGo">🚶 用它找名字</button><button class="btn ghost small" id="restart2">↺ 換一種蓋法</button>';
+    $('restart2').addEventListener('click', resetBuild);
+    $('walkGo').addEventListener('click', function(){
+      $('walkBox').hidden = false; $('walkBox').scrollIntoView({ behavior:'smooth', block:'start' });
+      var specs = NAMES.map(function(n){ return { name:'？？？（標本 ' + (NAMES.indexOf(n) + 1) + '）', real:n, desc:ORG[n].look, path:B.path[n] }; });
+      P3U.keyWalk($('walk'), B.key, specs, function(){
+        $('walk').insertAdjacentHTML('beforeend', '<p style="font-weight:700">🎉 實驗 3-1 完成！自己蓋的路，自己走得通。不同的人可以蓋出不同的檢索表，只要每一步都是<b>客觀的相對特徵</b>就可以。</p>');
+        finishLab('31');
+      });
+    });
+  }
+  resetBuild();
+
+  /* ================= 實驗 3-2 蕨類的觀察 ================= */
+  var INK = '#3B2F2A';
+  document.body.insertAdjacentHTML('afterbegin', FERN.DEFS);
+  var fernSvg = FERN.plant();
+  var PARTS = [
+    { id:'root', n:'根', x:83, y:84, t:'<b>根</b>：從地下莖長出許多細細的根，吸收水分和無機鹽，也把植物固定在土裡。蕨類有<b>真正的根</b>（蘚苔只有假根）。' },
+    { id:'stem', n:'莖', x:10, y:73, t:'<b>地下莖</b>：蕨類的莖大多<b>橫躺在土裡</b>，所以地面上看到的一片片都是葉，不是莖。莖裡有<b>維管束</b>，能運送水分和養分，所以蕨類可以長得比蘚苔高大。' },
+    { id:'leaf', n:'葉', x:9, y:13, t:'<b>葉（羽狀複葉）</b>：一片葉由許多小羽片排在葉軸兩側，像羽毛一樣。從土裡伸出的「一枝」其實是<b>一整片葉</b>，下面那段是葉柄。' },
+    { id:'young', n:'幼', x:91, y:46, t:'<b>捲曲的幼葉</b>：蕨類的新葉從<b>地下莖</b>長出來時<b>捲成一圈</b>，表面常有褐色細毛，像小提琴的頭，長大後才慢慢展開。這是辨認蕨類的好線索。' },
+    { id:'sori', n:'孢', x:95, y:28, t:'<b>孢子囊堆</b>：成熟的葉，把羽片翻到<b>背面</b>，會看到一顆顆褐色的小點，整齊排在中肋兩側、靠近葉緣。它們不是蟲卵、也不是生病。裡面有很多<b>孢子囊</b>，孢子囊裡有<b>孢子</b>，蕨類靠孢子繁殖，<b>不開花、沒有種子</b>。' }
+  ];
+  var seen = {};
+  $('fern').innerHTML = fernSvg + PARTS.map(function(p){ return '<button type="button" class="hs" data-p="' + p.id + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + p.n + '">' + p.n + '</button>'; }).join('');
+  $('fern').querySelectorAll('.hs').forEach(function(b){ b.addEventListener('click', function(){
+    var p = PARTS.filter(function(x){ return x.id === b.getAttribute('data-p'); })[0];
+    seen[p.id] = 1; b.classList.add('seen'); P3.sound.play('paper');
+    $('fern').querySelectorAll('[data-part]').forEach(function(g){ g.classList.toggle('hl', g.getAttribute('data-part') === p.id); });
+    var n = Object.keys(seen).length;
+    $('partInfo').innerHTML = p.t + '<div class="dim" style="font-size:.85rem;margin-top:6px">已觀察 ' + n + ' / ' + PARTS.length + ' 個部位' + (n === PARTS.length ? '　🔍 放大鏡打開了，往下看！' : '') + '</div>';
+    if(n === PARTS.length && $('lensBox').hidden){ $('lensBox').hidden = false; P3.sound.play('ok'); lens(0); }
+  }); });
+
+  var ZOOM = [
+    { n:'孢子囊堆', svg:FERN.zoom(0),
+      t:'葉背上的褐色小點，叫做<b>孢子囊堆</b>。每一堆都不是單一顆，再放大看看。' },
+    { n:'孢子囊', svg:FERN.zoom(1),
+      t:'一個孢子囊堆由許多<b>孢子囊</b>聚在一起，每個孢子囊像一顆有柄的小球。腎蕨的孢子囊堆上還蓋著一片腎形的薄膜，叫做<b>膜被</b>，保護裡面的孢子囊。' },
+    { n:'孢子', svg:FERN.zoom(2),
+      t:'孢子囊成熟裂開，彈出許多很小的<b>孢子</b>。孢子落在<b>潮濕</b>的地方，就能長成新的植物。所以蕨類是用<b>孢子繁殖</b>，不是種子。' }
+  ];
+  var zl = 0, zMax = 0;
+  function lens(i){
+    zl = i; zMax = Math.max(zMax, i);
+    $('lensC').innerHTML = ZOOM[i].svg; $('lensT').innerHTML = ZOOM[i].t;
+    $('zoomNav').innerHTML = ZOOM.map(function(z, k){ return '<span class="' + (k === i ? 'on' : '') + '">' + z.n + '</span>'; }).join('<span style="border:0;background:none;opacity:1">→</span>');
+    $('zoomIn').disabled = i === ZOOM.length - 1; $('zoomOut').disabled = i === 0;
+    if(i === ZOOM.length - 1 && $('recBox').hidden){ $('recBox').hidden = false; startRec(); }
+  }
+  $('zoomIn').addEventListener('click', function(){ if(zl < ZOOM.length - 1){ P3.sound.play('sel'); lens(zl + 1); } });
+  $('zoomOut').addEventListener('click', function(){ if(zl > 0){ P3.sound.play('sel'); lens(zl - 1); } });
+  function startRec(){
+    P3U.tf($('rec'), [
+      { t:'地面上看到一枝一枝的，都是蕨類的莖。', a:0, why:'那是一整片葉（羽狀複葉）；蕨類的莖大多是橫躺在土裡的地下莖。' },
+      { t:'蕨類有真正的根、莖、葉，也有維管束。', a:1, why:'有維管束，能運輸水分，所以蕨類可以長得比蘚苔高大。' },
+      { t:'葉背的褐色小點是蕨類的種子。', a:0, why:'那是孢子囊堆，裡面有孢子囊和孢子。蕨類沒有種子。' },
+      { t:'蕨類的新葉剛長出來時會捲曲，之後才展開。', a:1, why:'捲曲的幼葉是辨認蕨類的好線索。' },
+      { t:'蕨類會開花，花謝了才長出孢子。', a:0, why:'蕨類不開花，只有被子植物會開花。' },
+      { t:'孢子要落在潮濕的地方，才容易長成新的蕨類。', a:1, why:'所以蕨類常長在陰暗潮濕的牆角、溪邊和森林底層。' }
+    ], function(miss){
+      P3.record('3-5-c2', miss === 0, miss ? 'L2' : '', 'lab32-rec', 'lab');
+      $('rec').insertAdjacentHTML('beforeend', '<p style="font-weight:700">🎉 實驗 3-2 完成！下次在牆角、樹幹上看到蕨類，翻過葉子找找孢子囊堆吧。</p>');
+      finishLab('32');
+    });
+  }
+  paintStatus();
+  if(window.BIO_ACCOUNT && BIO_ACCOUNT.ready) BIO_ACCOUNT.ready.then(function(){ setTimeout(paintStatus, 300); }, function(){});
+})();
+</script>
+</body>
+</html>

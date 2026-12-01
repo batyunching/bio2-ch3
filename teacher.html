@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>導演室｜老師模式｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+<style>
+
+.tbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.tbar select{ min-height:48px; font:inherit; padding:6px 12px; border-radius:6px; border:2px solid #E6D4B4; background:#FFFBF0; color:var(--ink); }
+.stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-top:14px; }
+.stats .win{ text-align:center; padding:12px 8px; }
+.stats b{ display:block; font-weight:400; font-size:1.6rem; color:var(--u7d); }
+.hm-wrap{ overflow:auto; max-height:72vh; }
+table.hm{ border-collapse:separate; border-spacing:2px;  font-size:.78rem; }
+table.hm th{ position:sticky; top:0; background:#FFFBF0; z-index:2; padding:4px; vertical-align:bottom; font-weight:400; }
+table.hm th.c{ writing-mode:vertical-rl; text-orientation:mixed; height:12em; white-space:nowrap; }
+table.hm th.c a{ text-decoration:none; color:inherit; }
+table.hm th.u1{ color:var(--u1d); } table.hm th.u2{ color:var(--u7d); } table.hm th.u3{ color:var(--u3d); } table.hm th.u4{ color:var(--u4d); }
+table.hm td.n{ position:sticky; left:0; background:#FFFBF0; z-index:1; white-space:nowrap; padding:4px 8px; }
+table.hm td.x{ width:34px; min-width:34px; height:28px; text-align:center; font-size:.7rem; color:#000; }
+table.hm td.x.none{ background:#EFE7D8; color:#999; }
+table.hm td.x.g{ background:#58C858; } table.hm td.x.m{ background:#F8D030; } table.hm td.x.b{ background:#E87070; }
+table.hm td.x.few{ opacity:.45; }
+table.hm tr.avg td{ border-top:3px solid var(--ink); }
+.legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:.82rem; color:var(--dim); margin:0 0 10px; }
+.legend i{ display:inline-block; width:14px; height:14px; vertical-align:-2px; margin-right:4px; }
+.myth-row{ display:grid; grid-template-columns:3em 1fr auto; gap:12px; align-items:center; }
+.myth-row + .myth-row{ margin-top:12px; }
+.myth-row .rk{ font-size:1.3rem; color:var(--u7d); }
+.myth-row .t{ color:var(--ng); }
+.myth-row .r{ color:var(--ok); font-size:.9rem; }
+.myth-row .cnt{ text-align:right; font-size:.85rem; color:var(--dim); }
+.myth-row .cnt b{ font-weight:400; font-size:1.3rem; color:var(--u7d); }
+
+table.prog{ width:100%; border-collapse:collapse;  font-size:.85rem; }
+table.prog th, table.prog td{ border-bottom:2px solid #E6D9BF; padding:6px 8px; text-align:center; white-space:nowrap; }
+table.prog th{ cursor:pointer; user-select:none; position:sticky; top:0; background:#FFFBF0; color:var(--u7d); font-weight:400; }
+table.prog td:first-child, table.prog th:first-child{ text-align:left; }
+.locked{ text-align:center; padding:40px 20px; overflow-wrap:anywhere; }
+
+.sec{ margin-top:26px; } .sec-h h2{ margin:0 0 .4em; } .stats .paper{ text-align:center; padding:12px 8px; } .stats b{ display:block; font:700 1.6rem var(--title); color:var(--u7d); }
+.myth-row{ background:#fff; border-radius:14px; padding:12px; }
+table.hm th.u5{ color:var(--u5d); } table.hm th.u6{ color:var(--u6d); }
+
+table.hm th.u1{ color:var(--u1d); } table.hm th.u2{ color:var(--u2d); } table.hm th.u3{ color:var(--u3d); } table.hm th.u4{ color:var(--u4d); }
+.tlinks{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.demo-note{ background:#FFF3C4; border:2px dashed #C9A21B; border-radius:10px; padding:8px 12px; font-weight:700; }
+</style>
+</head>
+<body data-page="teacher" data-root="./">
+<main class="wrap unit-7">
+  <section class="card mt">
+    <div class="page-hero">
+      <span class="cut" id="heroIc"></span>
+      <div>
+        <span class="gh-code">導演室｜老師模式</span>
+        <h1>全班學習診斷</h1>
+        <p class="dim" style="margin:6px 0 0">讀取學生帳號同步到雲端的下冊第 3 章「形形色色的生物」紀錄。只有這個班的老師（和管理人）看得到。</p>
+        <div class="tlinks"><a class="btn small" href="games/bingo.html">🎲 開賓果房間</a><a class="btn ghost small" href="quiz.html">🎭 投影挑戰舞台</a><a class="btn ghost small" href="mindmap.html">🌳 投影分類大圖鑑</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card locked mt" id="locked" hidden></section>
+  <div id="app" hidden>
+    <div class="card mt">
+      <div class="demo-note" id="demoNote" hidden>目前顯示的是<b>示範資料</b>（25 位虛擬學生），只是讓老師先看看畫面。正式使用時請到學校網址用老師帳號登入。</div>
+      <div class="tbar">
+        <span>班級</span><select id="cls" aria-label="選擇班級"></select>
+        <button class="btn" type="button" id="reload">↻ 重新讀取</button>
+        <button class="btn ghost" type="button" id="csv">匯出 CSV</button>
+        <span class="dim" style="font-size:.85rem" id="loadNote"></span>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <section class="sec">
+      <div class="sec-h"><h2>班級迷思排行（前 5 名）</h2></div>
+      <p class="dim" style="margin-top:-6px">統計全班在任務檢核、收工挑戰、挑戰舞台、實驗台與遊戲中答錯時選到的迷思選項，依「有幾位學生中招」排序。可以直接投影對應的任務上課講解。</p>
+      <div id="myths"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>全班錯題概念熱圖</h2></div>
+      <div class="legend"><span><i style="background:#58C858"></i>答對率 80% 以上</span><span><i style="background:#F8D030"></i>50～79%</span><span><i style="background:#E87070"></i>未滿 50%</span><span><i style="background:#EFE7D8"></i>還沒作答</span><span>（淡色＝作答不到 3 題，僅供參考）</span></div>
+      <div class="card" style="padding:10px"><div class="hm-wrap" id="hm"></div></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>學習進度總覽</h2></div>
+      <p class="dim" style="margin-top:-6px">點欄位名稱可以排序。</p>
+      <div class="card" style="padding:10px;overflow:auto"><table class="prog" id="prog"></table></div>
+    </section>
+  </div>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/common.js"></script>
+<script src="data/myths.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  var esc = P3.esc;
+  $('heroIc').innerHTML = PAPER.svg('sp_director', 120);
+  var db, me, isAdmin = false, classes = {}, rows = [], sortKey = 'seat', sortDir = 1;
+  var C = P3.CONCEPTS, NC = C.length, NU = Object.keys(P3.UNITS).length;
+  function levelOf(p){ return Math.min(99, Math.floor((1 + Math.sqrt(1 + 8 * p / 30)) / 2)); }
+
+  function lock(msg){ $('locked').hidden = false; $('locked').innerHTML = msg; }
+  var ready = window.BIO_ACCOUNT && BIO_ACCOUNT.ready ? BIO_ACCOUNT.ready : Promise.resolve(null);
+  ready.then(function(){
+    var A = window.BIO_ACCOUNT;
+    if(!A || !A.online){ lock('<h2>老師模式需要在學校網址上使用</h2><p>請到 https://batyunching.github.io/bio2-ch3/teacher.html 用老師帳號登入。</p><button class="btn" type="button" id="demoBtn">👀 先看示範畫面</button>'); $('demoBtn').addEventListener('click', demo); return; }
+    if(!A.isTeacher){ lock('<h2>這一頁只有老師可以使用</h2><p><a class="btn" href="index.html">回紙劇場島</a></p>'); return; }
+    db = firebase.database(); me = A.user;
+    db.ref('admins/' + me.uid).get().then(function(s){ isAdmin = s.val() === true; }, function(){}).then(loadClasses);
+  }, function(){ lock('<h2>登入失敗，請重新整理</h2>'); });
+
+  function loadClasses(){
+    $('app').hidden = false;
+    db.ref('classes').get().then(function(s){
+      var all = s.val() || {};
+      classes = {};
+      Object.keys(all).forEach(function(c){ if(isAdmin || all[c].owner === me.uid) classes[c] = all[c]; });
+      var keys = Object.keys(classes).sort();
+      $('cls').innerHTML = keys.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + ' 班</option>'; }).join('') || '<option value="">（還沒有班級，請到總入口的老師工具建立）</option>';
+      var last = P3.store.get('teacherCls', ''); if(classes[last]) $('cls').value = last;
+      if(keys.length) loadClass();
+    }, function(e){ lock('<h2>讀取班級失敗</h2><p>' + esc(e.message) + '</p>'); });
+  }
+  function parse(v, d){ try{ return v == null ? d : JSON.parse(v); }catch(e){ return d; } }
+  function loadClass(){
+    var c = $('cls').value; if(!c) return;
+    P3.store.set('teacherCls', c);
+    $('loadNote').textContent = '讀取中…';
+    var seats = Object.keys(classes[c].seats || {}).map(Number).sort(function(a, b){ return a - b; });
+    Promise.all(seats.map(function(n){
+      var sid = c + '-' + (n < 10 ? '0' + n : n);
+      return db.ref('students/' + sid).get().then(function(s){ return { sid:sid, seat:n, v:s.val() || {} }; }, function(){ return { sid:sid, seat:n, v:{} }; });
+    })).then(function(list){
+      rows = list.map(function(x){
+        var d = (x.v.data && x.v.data.b2ch3) || {}, get = function(k, def){ return parse(d['b2ch3%2E' + k], def); };
+        var mastery = get('mastery', {}), answers = get('answers', []), understood = get('understood', []);
+        var n = 0, ok = 0; Object.keys(mastery).forEach(function(k){ n += mastery[k].n; ok += mastery[k].ok; });
+        return {
+          sid:x.sid, seat:x.seat, name:(x.v.profile && x.v.profile.name) || '',
+          mastery:mastery, answers:answers, understood:understood.length,
+          unitBadges:get('badges', []).filter(function(b){ return /^unit-/.test(b); }).length,
+          mastered:C.filter(function(cc){ var m = mastery[cc.id]; return m && m.n >= 3 && m.ok / m.n >= .8; }).length,
+          n:n, acc:n ? ok / n : null, mended:get('mended', []).length,
+          lab:(get('lab31', false) ? 1 : 0) + (get('lab32', false) ? 1 : 0), scroll:get('scrollRead', []).length,
+          keyrun:get('best-keyrun', 0), sticker:get('best-sticker', 0), casting:get('best-casting', 0), popup:get('best-popup', 0), shadow:get('best-shadow', 0),
+          lv:levelOf(get('tags', 0)), badges:get('badges', []).length,
+          seen:(x.v.lastSeen && x.v.lastSeen.b2ch3) || 0
+        };
+      });
+      $('loadNote').textContent = '已讀取 ' + rows.length + ' 位學生　' + new Date().toLocaleTimeString('zh-TW', { hour:'2-digit', minute:'2-digit' });
+      render();
+    });
+  }
+  function cellClass(m){ if(!m || !m.n) return 'none'; var p = m.ok / m.n; return (p >= .8 ? 'g' : p >= .5 ? 'm' : 'b') + (m.n < 3 ? ' few' : ''); }
+  function render(){
+    var active = rows.filter(function(r){ return r.n > 0 || r.understood > 0; });
+    var tn = 0, tok = 0; rows.forEach(function(r){ Object.keys(r.mastery).forEach(function(k){ tn += r.mastery[k].n; tok += r.mastery[k].ok; }); });
+    $('stats').innerHTML =
+      '<div class="card"><b>' + active.length + ' / ' + rows.length + '</b>已開始學習</div>' +
+      '<div class="card"><b>' + tn + '</b>全班作答題數</div>' +
+      '<div class="card"><b>' + (tn ? Math.round(tok / tn * 100) + '%' : '—') + '</b>全班答對率</div>' +
+      '<div class="card"><b>' + (active.length ? (active.reduce(function(s, r){ return s + r.understood; }, 0) / active.length).toFixed(1) : '—') + '</b>平均完成任務（/' + NC + '）</div>' +
+      '<div class="card"><b>' + rows.filter(function(r){ return r.unitBadges >= NU; }).length + '</b>集滿 ' + NU + ' 張舞台貼紙</div>';
+
+    var cnt = {}, who = {};
+    rows.forEach(function(r){ r.answers.forEach(function(a){ if(a.m && MYTHS[a.m]){ cnt[a.m] = (cnt[a.m] || 0) + 1; (who[a.m] = who[a.m] || {})[r.sid] = 1; } }); });
+    var top = Object.keys(cnt).sort(function(a, b){ return Object.keys(who[b]).length - Object.keys(who[a]).length || cnt[b] - cnt[a]; }).slice(0, 5);
+    var NAME = {}; C.forEach(function(x){ NAME[x.id] = x.t; });
+    $('myths').innerHTML = top.length ? top.map(function(k, i){
+      var M = MYTHS[k], u = M.u, U = P3.UNITS[u];
+      return '<div class="myth-row"><span class="rk">#' + (i + 1) + '</span><div><div class="t">✕ ' + M.t + '</div><div class="r">○ 正確：' + M.fix + '</div>' +
+        '<div style="margin-top:6px;font-size:.85rem">' + u + ' ' + U.place + '　<a href="' + U.page + '" target="_blank" rel="noopener">投影這座舞台 ↗</a></div></div>' +
+        '<div class="cnt"><b>' + Object.keys(who[k]).length + '</b> 人<br>共 ' + cnt[k] + ' 次</div></div>';
+    }).join('') : '<div class="card" style="text-align:center;color:var(--dim)">目前還沒有偵測到迷思（學生作答後就會出現）。</div>';
+
+    var h = '<table class="hm"><thead><tr><th style="position:sticky;left:0;z-index:3">座號</th>' + C.map(function(c){
+      return '<th class="c u' + P3.UNITS[c.unit].n + '"><a href="' + P3.UNITS[c.unit].page + '#' + c.id + '" target="_blank" rel="noopener">' + c.unit + ' ' + c.t + '</a></th>';
+    }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function(r){
+      h += '<tr><td class="n">' + r.seat + ' 號' + (r.name ? ' ' + esc(r.name) : '') + '</td>' + C.map(function(c){
+        var m = r.mastery[c.id];
+        return '<td class="x ' + cellClass(m) + '" title="' + r.seat + ' 號｜' + c.t + '：' + (m && m.n ? m.ok + '/' + m.n + ' 題答對' : '還沒作答') + '">' + (m && m.n ? Math.round(m.ok / m.n * 100) : '') + '</td>';
+      }).join('') + '</tr>';
+    });
+    h += '<tr class="avg"><td class="n">全班平均</td>' + C.map(function(c){
+      var n = 0, ok = 0; rows.forEach(function(r){ var m = r.mastery[c.id]; if(m){ n += m.n; ok += m.ok; } });
+      return '<td class="x ' + cellClass(n ? { n:n, ok:ok } : null) + '" title="全班｜' + c.t + '：' + (n ? ok + '/' + n : '還沒作答') + '">' + (n ? Math.round(ok / n * 100) : '') + '</td>';
+    }).join('') + '</tr></tbody></table>';
+    $('hm').innerHTML = h;
+    renderProg();
+  }
+  var GCOL = [['keyrun','岔路跑酷'], ['sticker','學名貼紙'], ['casting','選角大會'], ['popup','立體書'], ['shadow','動物剪影']];
+  var COLS = [
+    ['seat','座號'], ['lv','LV'], ['understood','任務完成'], ['unitBadges','舞台貼紙'], ['mastered','精熟任務'], ['n','作答題數'], ['acc','答對率'],
+    ['mended','補好迷思'], ['lab','實驗台'], ['scroll','卷軸'], ['badges','貼紙'] ].concat(GCOL).concat([['seen','最後上線']]);
+  function fmt(k, r){
+    var v = r[k];
+    if(k === 'seat') return v + ' 號' + (r.name ? ' ' + esc(r.name) : '');
+    if(k === 'understood') return v + ' / ' + NC;
+    if(k === 'unitBadges') return v + ' / ' + NU;
+    if(k === 'lab') return v + ' / 2';
+    if(k === 'scroll') return v + ' / 6';
+    if(k === 'acc') return v == null ? '—' : Math.round(v * 100) + '%';
+    if(GCOL.some(function(g){ return g[0] === k; })) return v || '—';
+    if(k === 'seen') return v ? new Date(v).toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '還沒進來過';
+    return v;
+  }
+  function renderProg(){
+    var list = rows.slice().sort(function(a, b){ var x = a[sortKey], y = b[sortKey]; x = x == null ? -1 : x; y = y == null ? -1 : y; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+    $('prog').innerHTML = '<tr>' + COLS.map(function(c){ return '<th data-k="' + c[0] + '">' + c[1] + (sortKey === c[0] ? (sortDir > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr>' +
+      list.map(function(r){ return '<tr>' + COLS.map(function(c){ return '<td>' + fmt(c[0], r) + '</td>'; }).join('') + '</tr>'; }).join('');
+    $('prog').querySelectorAll('th').forEach(function(th){ th.addEventListener('click', function(){ var k = th.getAttribute('data-k'); if(sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === 'seat' ? 1 : -1; } renderProg(); }); });
+  }
+  $('cls').addEventListener('change', loadClass);
+  $('reload').addEventListener('click', loadClass);
+  $('csv').addEventListener('click', function(){
+    if(!rows.length) return;
+    var head = ['座號','姓名','LV','任務完成','舞台貼紙','精熟任務','作答題數','答對率','補好迷思','實驗台','卷軸','貼紙'].concat(GCOL.map(function(g){ return g[1] + '最高分'; })).concat(C.map(function(c){ return c.id + ' ' + c.t; }));
+    var lines = [head].concat(rows.map(function(r){
+      return [r.seat, r.name, r.lv, r.understood, r.unitBadges, r.mastered, r.n, r.acc == null ? '' : Math.round(r.acc * 100) + '%', r.mended, r.lab, r.scroll, r.badges].concat(GCOL.map(function(g){ return r[g[0]] || ''; })).concat(C.map(function(c){ var m = r.mastery[c.id]; return m && m.n ? Math.round(m.ok / m.n * 100) + '%' : ''; }));
+    }));
+    var csv = '﻿' + lines.map(function(l){ return l.map(function(x){ x = String(x == null ? '' : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = '下冊第3章_' + $('cls').value + '班_學習診斷.csv'; a.click();
+  });
+
+  /* 示範資料：沒有登入時，讓老師先看看畫面長什麼樣子 */
+  function demo(){
+    $('locked').hidden = true; $('app').hidden = false; $('demoNote').hidden = false;
+    $('cls').innerHTML = '<option>示範班</option>'; $('cls').disabled = true; $('reload').disabled = true;
+    var seed = 7; function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var mk = Object.keys(MYTHS), hot = ['A1', 'L3', 'C11', 'A6', 'P1', 'M2'];
+    rows = [];
+    for(var i = 1; i <= 25; i++){
+      var skill = .35 + rnd() * .6, mastery = {}, answers = [], n = 0, ok = 0, und = 0;
+      C.forEach(function(c){ if(rnd() < .15) return; var q = 3 + Math.floor(rnd() * 6), k = Math.round(q * Math.min(1, skill + (rnd() - .5) * .4)); mastery[c.id] = { n:q, ok:k }; n += q; ok += k; if(k / q >= .6) und++;
+        for(var j = 0; j < q - k; j++){ var m = rnd() < .6 ? hot[Math.floor(rnd() * hot.length)] : mk[Math.floor(rnd() * mk.length)]; if(MYTHS[m].u === c.unit || rnd() < .3) answers.push({ m:m }); } });
+      var best = function(){ return rnd() < .2 ? 0 : Math.round(40 + rnd() * 260 * skill); };
+      rows.push({ sid:'demo-' + i, seat:i, name:'', mastery:mastery, answers:answers, understood:und, unitBadges:Math.min(NU, Math.floor(skill * 7 * rnd() + 1)),
+        mastered:C.filter(function(c){ var m = mastery[c.id]; return m && m.n >= 3 && m.ok / m.n >= .8; }).length, n:n, acc:n ? ok / n : null,
+        mended:Math.floor(rnd() * 4), lab:Math.floor(rnd() * 3), scroll:Math.floor(rnd() * 7), keyrun:best(), sticker:best(), casting:best(), popup:best(), shadow:best(),
+        lv:1 + Math.floor(skill * 8), badges:Math.floor(skill * 12), seen:Date.now() - Math.floor(rnd() * 5 * 864e5) });
+    }
+    $('loadNote').textContent = '示範資料（虛擬學生）';
+    render();
+  }
+})();
+</script>
+</body>
+</html>

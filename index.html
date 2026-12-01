@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下冊第3章 形形色色的生物｜紙劇場島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+</head>
+<body data-page="home" data-root="./">
+<main class="wrap">
+  <div class="cover mt">
+    <div class="card tape tilt-l">
+      <div class="sub">PAPER THEATER ISLE ・ 下冊 CHAPTER 3</div>
+      <h1>形形色色的生物</h1>
+      <span class="island-name">紙劇場島</span>
+      <div class="cast" id="cast"></div>
+      <div id="story" class="mt"></div>
+    </div>
+    <div class="card tilt-r">
+      <h3 style="margin-bottom:.3em">🎬 怎麼使用這個網站</h3>
+      <div class="video-box" id="videoBox"></div>
+      <h3 class="mt" style="margin-bottom:0">🎒 我的導覽包</h3>
+      <div class="bag">
+        <div class="it"><b id="bagLv">1</b>導覽員等級</div>
+        <div class="it"><b id="bagTask">0</b>完成任務 / <span id="bagTaskN">31</span></div>
+        <div class="it"><b id="bagBadge">0</b>貼紙 / <span id="bagBadgeN">15</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="mt" style="margin-top:34px">🗺 紙劇場島地圖　<span class="dim" style="font:500 .9rem var(--read)">每一座舞台都可以直接點進去，順序自己決定！</span></h2>
+  <div class="island" id="island">
+    <div class="map-bg" id="mapBg"></div>
+    <div class="spots" id="spots"></div>
+  </div>
+  <div class="legend"><span>數字＝已完成任務 / 全部任務</span><span>橘色＝這座舞台全部完成</span><span>灰色＝製作中</span></div>
+
+  <div class="grid2 mt" style="margin-top:28px">
+    <div class="card note">
+      <h3>🧭 建議路線（依課本順序，可以不照著走）</h3>
+      <ul class="route" id="route"></ul>
+      <p class="dim" style="font-size:.85rem;margin-top:10px">實驗 3-1 檢索表的製作、實驗 3-2 蕨類的觀察，上課前後到「實驗台」練習。</p>
+    </div>
+    <div class="card">
+      <h3>🏅 貼紙牆</h3>
+      <div class="stickers" id="badgeWall"></div>
+    </div>
+  </div>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  /* 地圖上的地點：x、y 是在立體書上的位置（%） */
+  var SPOTS = [
+    { href:'unit3-1.html', icon:'st_fossil', name:'化石翻頁時光廊', sub:'3-1 認識古代的生物', unit:'3-1', x:17, y:36, c:'unit-1' },
+    { href:'unit3-2.html', icon:'st_label',  name:'標籤博物館',     sub:'3-2 命名與分類',     unit:'3-2', x:36, y:30, c:'unit-2' },
+    { href:'unit3-3.html', icon:'st_drop',   name:'顯微水滴劇場',   sub:'3-3 原核・原生・病毒', unit:'3-3', x:63, y:29, c:'unit-3' },
+    { href:'unit3-4.html', icon:'st_spore',  name:'孢子霧谷',       sub:'3-4 真菌界',         unit:'3-4', x:83, y:40, c:'unit-4' },
+    { href:'unit3-5.html', icon:'st_plant',  name:'摺頁植物園',     sub:'3-5 植物界',         unit:'3-5', x:76, y:69, c:'unit-5' },
+    { href:'unit3-6.html', icon:'st_animal', name:'剪影動物大遊行', sub:'3-6 動物界',         unit:'3-6', x:55, y:72, c:'unit-6' },
+    { href:'lab.html',      icon:'sp_lab',       name:'實驗台',       sub:'實驗 3-1、3-2', x:34, y:70 },
+    { href:'explore.html',  icon:'sp_scroll',    name:'科學漫遊卷軸', sub:'分類學小故事', x:17, y:66 },
+    { href:'mindmap.html',  icon:'sp_tree',      name:'分類大圖鑑',   sub:'全章心智圖',   x:49, y:50 },
+    { href:'quiz.html',     icon:'sp_challenge', name:'挑戰舞台',     sub:'題庫・錯題本', x:91, y:16 },
+    { href:'analysis.html', icon:'sp_mend',      name:'補紙小舖',     sub:'迷思分析',     x:9,  y:13 },
+    { href:'games/index.html', icon:'sp_park',   name:'紙片遊樂場',   sub:'5 款遊戲＋賓果', x:90, y:86, c:'unit-7' }
+  ];
+  $('mapBg').innerHTML = PAPER.svg('island');
+
+  /* 角色介紹：點一下會翻面 */
+  var CAST = [['qingge', '清哥', 96], ['qianqian', '籤籤', 70], ['juanjuan', '卷卷館長', 82], ['luantie', '亂貼怪', 72], ['pao', '小泡泡', 60], ['pogi', '波吉博士', 60]];
+  $('cast').innerHTML = CAST.map(function(c, i){ return '<figure data-i="' + i + '" tabindex="0" role="button" aria-label="' + c[1] + '"><span class="cut" style="display:block">' + PAPER.svg(c[0], c[2], { cls:i % 2 ? 'sway' : 'hop' }) + '</span>' + c[1] + '</figure>'; }).join('');
+  $('cast').querySelectorAll('figure').forEach(function(f){
+    function flip(){ var s = f.querySelector('span'); s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip'); P3.sound.play('paper'); }
+    f.addEventListener('click', flip);
+    f.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } });
+  });
+
+  function paint(){
+    $('spots').innerHTML = SPOTS.map(function(s, i){
+      var ready = P3.isReady(s.href), pg = '';
+      if(s.unit){ var p = P3.progress.unit(s.unit); pg = '<span class="pg">' + p.done + ' / ' + p.total + '</span>'; s.done = p.total > 0 && p.done === p.total; }
+      return '<a class="spot ' + (s.c || '') + (s.done ? ' done' : '') + '" href="' + s.href + '" data-ready="' + (ready ? 1 : 0) + '" style="left:' + s.x + '%;top:' + s.y + '%">' +
+        '<span class="pop-wrap popup" style="animation-delay:' + (i * 70) + 'ms"><span class="ic">' + PAPER.svg(s.icon, 120) + '</span>' +
+        '<span class="lb">' + s.name + '<small>' + s.sub + '</small></span></span>' + pg + '</a>';
+    }).join('');
+    $('spots').querySelectorAll('.spot').forEach(function(a){
+      a.addEventListener('click', function(e){ if(a.getAttribute('data-ready') !== '1'){ e.preventDefault(); P3.sound.play('ng'); P3.toast('這一頁還在製作中，先去其他已開放的舞台看看吧！'); } });
+    });
+    var t = P3.progress.total();
+    $('bagLv').textContent = P3.tags.lv(); $('bagTask').textContent = t.done; $('bagTaskN').textContent = t.total;
+    $('bagBadgeN').textContent = P3.BADGE_LIST.length;
+    $('bagBadge').textContent = P3.BADGE_LIST.filter(function(b){ return P3.badges.has(b.id); }).length;
+    $('badgeWall').innerHTML = P3.BADGE_LIST.map(function(b){ var on = P3.badges.has(b.id); return '<div class="st' + (on ? '' : ' off') + '" title="' + b.how + '">' + PAPER.svg('sticker', 64, { color:b.color, text:b.text }) + b.name + '</div>'; }).join('');
+  }
+  paint();
+  if(window.BIO_ACCOUNT && BIO_ACCOUNT.ready) BIO_ACCOUNT.ready.then(function(){ setTimeout(paint, 300); }, function(){});
+
+  /* 教學影片：在 js/common.js 的 VIDEO_ID 填入 YouTube 影片 ID 就會出現 */
+  $('videoBox').innerHTML = P3.VIDEO_ID
+    ? '<iframe src="https://www.youtube-nocookie.com/embed/' + P3.VIDEO_ID + '?rel=0" title="下冊第3章網站使用教學" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+    : '<div class="ph"><span class="cut">' + PAPER.svg('juanjuan', 70, { cls:'hop' }) + '</span><span>教學影片準備中<br><small>布幕拉開後就會在這裡播放</small></span></div>';
+
+  $('route').innerHTML = ['3-1 化石翻頁時光廊', '3-2 標籤博物館', '實驗 3-1', '3-3 顯微水滴劇場', '3-4 孢子霧谷', '3-5 摺頁植物園', '實驗 3-2', '3-6 剪影動物大遊行', '挑戰舞台'].map(function(t, i, a){ return '<li>' + t + '</li>' + (i < a.length - 1 ? '<li class="sep">→</li>' : ''); }).join('');
+
+  /* 開場小劇場：亂貼怪把全島的標籤貼錯了 */
+  P3.talk($('story'), [
+    { who:'卷卷館長', t:'歡迎來到<b>紙劇場島</b>！這座島是一本會站起來的立體書，每翻開一頁，就有一座舞台，演出地球上<b>形形色色的生物</b>。' },
+    { who:'亂貼怪', t:'嘿嘿嘿～我昨晚把全島生物的<b>名字標籤</b>都撕下來，亂貼一通！看你們還分不分得清楚～' },
+    { who:'清哥', mood:'wow', t:'糟糕！香菇被貼上「植物」、鯨魚被貼上「魚」、海帶被貼上「植物」……這樣大家都會學錯！' },
+    { who:'卷卷館長', t:'清哥，你覺得要把標籤貼回去，最需要先弄懂什麼？', choice:[
+      { t:'每一種生物的特徵', say:[{ who:'卷卷館長', mood:'wow', t:'沒錯！生物學家就是比較<b>形態構造等特徵</b>，把相似的生物歸在一起，這就是<b>分類</b>。' }] },
+      { t:'生物長得可不可愛', say:[{ who:'籤籤', t:'可愛不能當分類的依據啦～要看<b>形態構造等特徵</b>，把相似的生物歸在一起，這叫做<b>分類</b>。' }] }
+    ] },
+    { who:'籤籤', t:'先從「化石翻頁時光廊」看看古代的生物，再到「標籤博物館」學會<b>命名與分類</b>，就能一座一座舞台把標籤修好！' },
+    { who:'小泡泡', t:'我和波吉博士也變成紙偶來幫忙了！完成每座舞台的任務和收工挑戰，就能拿到<b>貼紙</b>喔！' }
+  ]);
+})();
+</script>
+</body>
+</html>

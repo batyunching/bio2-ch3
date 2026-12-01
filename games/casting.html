@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五界舞台選角大會｜紙片遊樂場｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+</head>
+<body data-page="games" data-root="../">
+<main class="wrap unit-7">
+  <section class="card mt" id="hero"></section>
+
+  <section class="card mt" id="play">
+    <div class="game-top">
+      <span>分數 <span class="big" id="sc">0</span></span>
+      <span class="combo" id="combo"></span>
+      <span id="cnt">第 0 位</span>
+      <span style="flex:1"></span>
+      <span id="lives"></span>
+    </div>
+    <div class="casting mt">
+      <div class="backstage" id="back"></div>
+      <div class="cast-timer"><div class="timebar"><i id="tbar" style="width:100%"></i></div></div>
+      <div class="kstages" id="ks"></div>
+      <div class="reveal" id="rev" aria-live="polite"></div>
+    </div>
+    <div class="btns mt" style="justify-content:center"><button class="btn" id="go">▶ 開始試鏡</button></div>
+    <p class="dim" style="font-size:.85rem;margin:8px 0 0">把紙偶<b>拖到</b>正確的界舞台，或直接<b>點舞台</b>。病毒沒有細胞，要請它坐「觀眾席」。時間條跑完或送錯舞台，都會用掉一張備用標籤；前 10 位是常見生物，之後會出現容易混淆的生物，速度也會越來越快！</p>
+  </section>
+
+  <section class="card mt" id="end" hidden></section>
+  <p class="mt"><a class="btn ghost" href="index.html">◀ 回遊樂場</a></p>
+</main>
+<script src="../js/paper.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/unit.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  var lb = GAME.hero($('hero'), 'casting', '亂貼怪把演員的舞台分配表弄丟了！生物紙偶一個個從後台走出來試鏡，請你當<b>選角導演</b>，把每位演員送到正確的<b>界舞台</b>。');
+
+  var KS = [
+    { id:'mon', name:'原核生物界', hint:'沒有細胞核', c:'#2FA3B5' },
+    { id:'pro', name:'原生生物界', hint:'有細胞核・構造簡單', c:'#3FA38A' },
+    { id:'fun', name:'真菌界', hint:'沒有葉綠體・菌絲孢子', c:'#8D6BC2' },
+    { id:'pla', name:'植物界', hint:'多細胞・光合作用', c:'#4FA36B' },
+    { id:'ani', name:'動物界', hint:'多細胞・攝食', c:'#E8613C' },
+    { id:'none', name:'觀眾席', hint:'沒有細胞・不屬於五界', c:'#B9A88E' }
+  ];
+  var KN = {}; KS.forEach(function(k){ KN[k.id] = k.name; });
+  /* [名字, 界, 線索, 翻面說明, 迷思, 任務] */
+  var EASY = [
+    ['大腸桿菌', 'mon', '住在腸道裡的細菌', '細菌是單細胞，沒有細胞核。', 'C10', '3-3-c1'],
+    ['乳酸菌', 'mon', '做優酪乳的小幫手', '乳酸菌是細菌，沒有細胞核。', 'P2', '3-3-c2'],
+    ['草履蟲', 'pro', '用纖毛游泳的單細胞生物', '草履蟲有細胞核，是單細胞的原生生物。', 'C14', '3-3-c3'],
+    ['變形蟲', 'pro', '伸出偽足移動', '變形蟲有細胞核，是單細胞的原生生物。', 'C14', '3-3-c3'],
+    ['香菇', 'fun', '長在枯木上的菇', '香菇沒有葉綠體，由菌絲構成，是真菌。', 'C11', '3-4-c1'],
+    ['麵包黴', 'fun', '麵包發霉長出的黑點', '黴菌由菌絲構成，用孢子繁殖。', 'M1', '3-4-c2'],
+    ['腎蕨', 'pla', '葉背有孢子囊堆', '蕨類有維管束，能行光合作用。', 'L2', '3-5-c2'],
+    ['松', 'pla', '長著毬果的大樹', '松是裸子植物。', 'L3', '3-5-c3'],
+    ['稻', 'pla', '結出米粒的作物', '稻是被子植物中的單子葉植物。', 'L4', '3-5-c4'],
+    ['青蛙', 'ani', '會變態的兩生類', '青蛙是脊椎動物，屬於動物界。', 'A5', '3-6-c4'],
+    ['蝴蝶', 'ani', '有 3 對足的昆蟲', '昆蟲是節肢動物，屬於動物界。', 'A3', '3-6-c3'],
+    ['流感病毒', 'none', '引起流行性感冒', '病毒沒有細胞構造，不屬於任何一界。', 'C13', '3-3-c5']
+  ];
+  var HARD = [
+    ['藍綠菌', 'mon', '能行光合作用，名字有「藍綠」', '藍綠菌沒有細胞核，是原核生物，不是藻類！', 'P1', '3-3-c1'],
+    ['根瘤菌', 'mon', '住在豆科植物根部', '根瘤菌是細菌，沒有細胞核。', 'P2', '3-3-c2'],
+    ['紫菜', 'pro', '做成海苔的海藻', '藻類沒有根莖葉分化，屬於原生生物界，不是植物！', 'C12', '3-3-c4'],
+    ['海帶', 'pro', '長在海裡的大型藻類', '海帶是多細胞的藻類，屬於原生生物界。', 'C12', '3-3-c4'],
+    ['眼蟲', 'pro', '有葉綠體，也有鞭毛', '眼蟲是單細胞的原生生物，不是植物也不是動物。', 'C14', '3-3-c3'],
+    ['矽藻', 'pro', '單細胞的藻類', '矽藻是單細胞的原生生物。', 'P3', '3-3-c4'],
+    ['酵母菌', 'fun', '讓麵包膨脹，名字有「菌」', '酵母菌有細胞核，是單細胞的真菌，不是細菌！', 'M3', '3-4-c3'],
+    ['青黴菌', 'fun', '可以提煉青黴素', '青黴菌是黴菌，屬於真菌界。', 'M3', '3-4-c4'],
+    ['木耳', 'fun', '黑黑的、軟軟的食材', '木耳是蕈類，屬於真菌界。', 'C11', '3-4-c3'],
+    ['地錢', 'pla', '長在潮濕牆角，像一片片綠葉', '地錢是蘚苔植物，能行光合作用。', 'L1', '3-5-c1'],
+    ['銀杏', 'pla', '種子裸露的「活化石」', '銀杏是裸子植物。', 'L3', '3-5-c3'],
+    ['珊瑚', 'ani', '長在海底，像石頭又像樹', '珊瑚是刺絲胞動物，不是植物也不是石頭！', 'A8', '3-6-c2'],
+    ['海葵', 'ani', '像一朵花的海洋生物', '海葵是刺絲胞動物，屬於動物界。', 'A8', '3-6-c2'],
+    ['鯨', 'ani', '住在海裡的巨大生物', '鯨是哺乳類，屬於動物界。', 'A1', '3-6-c5'],
+    ['腸病毒', 'none', '常讓小朋友手口長水泡', '病毒沒有細胞，不屬於任何一界。', 'C13', '3-3-c5'],
+    ['新冠病毒', 'none', '引起 COVID-19', '病毒只能在活細胞內繁殖，不屬於任何一界。', 'C13', '3-3-c5']
+  ];
+
+  $('ks').innerHTML = KS.map(function(k){ return '<div class="kst' + (k.id === 'none' ? ' none' : '') + '" role="button" tabindex="0" data-k="' + k.id + '" style="--kc:' + k.c + '">' + k.name + '<small>' + k.hint + '</small><span class="cnt" data-cnt="' + k.id + '"></span></div>'; }).join('');
+
+  var S = null, tick = 0;
+  function newGame(){
+    S = { score:0, combo:0, lives:3, n:0, queue:P3.shuffle(EASY).slice(0, 10).concat(P3.shuffle(HARD)), cur:null, lock:true, cnt:{} };
+    $('end').hidden = true; $('go').hidden = true; $('rev').textContent = '';
+    document.querySelectorAll('[data-cnt]').forEach(function(e){ e.textContent = ''; });
+    paint(); nextPuppet();
+  }
+  function paint(){
+    $('sc').textContent = S.score;
+    $('combo').textContent = S.combo >= 2 ? '連續 ' + S.combo + ' 位' : '';
+    $('cnt').textContent = '第 ' + S.n + ' 位演員';
+    $('lives').innerHTML = GAME.lifeHtml(S.lives);
+  }
+  function nextPuppet(){
+    if(S.lives <= 0) return over();
+    if(!S.queue.length) S.queue = P3.shuffle(EASY.concat(HARD));
+    S.cur = S.queue.shift(); S.n++; S.lock = false;
+    var p = S.cur;
+    $('back').innerHTML = '<div class="puppet enter" id="pup"><div class="face"><b>' + p[0] + '</b><small>' + p[2] + '</small></div><div class="stick"></div></div>';
+    var pup = $('pup');
+    P3U.dragDrop(pup, { targets:'.kst', onDrop:function(k){ choose(k); } });
+    paint(); P3.sound.play('paper');
+    /* 時間條：從 12 秒開始，每位少 0.4 秒，最少 5 秒 */
+    var total = Math.max(5, 12 - (S.n - 1) * .4) * 1000, start = Date.now();
+    clearInterval(tick);
+    tick = setInterval(function(){
+      var left = 1 - (Date.now() - start) / total;
+      $('tbar').style.width = Math.max(0, left * 100) + '%';
+      if(left <= 0){ clearInterval(tick); timeout(); }
+    }, 100);
+  }
+  function lit(id, cls){ var el = document.querySelector('.kst[data-k="' + id + '"]'); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, 1100); }
+  function choose(kEl){
+    if(!S || S.lock) return;
+    S.lock = true; clearInterval(tick);
+    var p = S.cur, k = kEl.getAttribute('data-k'), ok = k === p[1], rev = $('rev'), pup = $('pup');
+    P3.record(p[5], ok, ok ? '' : p[4], 'casting-' + p[0], 'game');
+    if(pup){ pup.classList.add('flip'); }
+    if(ok){
+      S.combo++; var add = 10 + (S.combo >= 3 ? 5 : 0); S.score += add;
+      lit(k, 'lit'); P3.sound.play('stick');
+      S.cnt[k] = (S.cnt[k] || 0) + 1; document.querySelector('[data-cnt="' + k + '"]').textContent = '★ ' + S.cnt[k];
+      rev.className = 'reveal'; rev.innerHTML = '○ ' + p[0] + ' → ' + KN[k] + '　+' + add + '<br>' + p[3];
+    } else {
+      S.combo = 0; S.lives--;
+      lit(k, 'ng'); lit(p[1], 'lit'); P3.sound.play('ng');
+      rev.className = 'reveal ng'; rev.innerHTML = '✕ ' + p[0] + '應該上「' + KN[p[1]] + '」。<br>' + p[3];
+    }
+    paint();
+    setTimeout(nextPuppet, ok ? 1300 : 2300);
+  }
+  function timeout(){
+    if(!S || S.lock) return;
+    S.lock = true; S.combo = 0; S.lives--;
+    var p = S.cur; P3.record(p[5], false, p[4], 'casting-' + p[0], 'game');
+    lit(p[1], 'lit'); P3.sound.play('ng');
+    $('rev').className = 'reveal ng'; $('rev').innerHTML = '⏰ 時間到！' + p[0] + '應該上「' + KN[p[1]] + '」。<br>' + p[3];
+    paint(); setTimeout(nextPuppet, 2300);
+  }
+  document.querySelectorAll('.kst').forEach(function(k){
+    k.addEventListener('click', function(){ choose(k); });
+    k.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(k); } });
+  });
+  function over(){
+    clearInterval(tick); S.lock = true;
+    $('back').innerHTML = '<div style="color:#FFF6D9;font:700 1.3rem var(--title);align-self:center">🎬 試鏡結束！</div>';
+    $('tbar').style.width = '0%';
+    $('go').hidden = false; $('go').textContent = '▶ 再辦一次選角';
+    var right = Object.keys(S.cnt).reduce(function(a, k){ return a + S.cnt[k]; }, 0);
+    GAME.finish({ game:'casting', score:S.score, el:$('end'), board:lb, again:newGame,
+      msg:'你幫 <b>' + right + '</b> 位演員找到正確的舞台，得到 <b>' + S.score + '</b> 分！' + (right >= 10 ? '連容易混淆的生物都難不倒你。' : '送錯的生物已經記下來，可以到補紙小舖複習。') });
+  }
+  $('go').addEventListener('click', newGame);
+  $('back').innerHTML = '<div style="align-self:center;text-align:center"><span class="cut" style="display:inline-block">' + PAPER.svg('juanjuan', 100, { cls:'sway' }) + '</span><div style="color:#FFF6D9;font-weight:700">按「開始試鏡」，演員就會走出來</div></div>';
+})();
+</script>
+</body>
+</html>

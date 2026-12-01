@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分類大圖鑑｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+<style>
+.tree li.closed > ul{ display:none; }
+</style>
+</head>
+<body data-page="mindmap" data-root="./">
+<main class="wrap unit-5">
+  <section class="card mt">
+    <div class="page-hero">
+      <span class="cut" id="heroIc"></span>
+      <div>
+        <span class="gh-code">分類大圖鑑｜全章心智圖</span>
+        <h1>一棵會長大的生物分類樹</h1>
+        <p>從「生物」開始，一層一層打開：五界、各類群、常見的例子。點任何一個標籤，右邊會出現重點說明。想自我測驗，就打開「<b>遮住標籤</b>」，先想一想再點開。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card mt">
+    <div class="search">
+      <label for="q" style="font-weight:700">🔍 找生物：</label>
+      <input id="q" list="names" placeholder="例如：香菇、鯨、紫菜" autocomplete="off">
+      <datalist id="names"></datalist>
+      <button class="btn small" id="find">找找看</button>
+      <span style="flex:1"></span>
+      <div class="seg" id="tools"><button data-v="open">全部打開</button><button data-v="close">全部收起</button><button data-v="mask" aria-pressed="false">遮住標籤</button></div>
+    </div>
+    <div class="fb" id="ffb" aria-live="polite"></div>
+    <div class="treebox mt">
+      <ul class="tree" id="tree"></ul>
+      <aside class="card note infocard" id="info"></aside>
+    </div>
+  </section>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  $('heroIc').innerHTML = PAPER.svg('sp_tree', 120);
+  /* [名稱, 重點說明, 子節點, 舞台] ；子節點是字串陣列時代表例子 */
+  var T = ['生物', '地球上已命名的生物超過一百萬種。依細胞構造、細胞數目和獲得養分的方式，分成五界；病毒沒有細胞，不屬於任何一界。', [
+    ['病毒（不屬於五界）', '沒有細胞構造，由蛋白質外殼包住遺傳物質，只能在活細胞內繁殖。抗生素對病毒無效。', ['流感病毒', '腸病毒', '新冠病毒', '狂犬病毒'], '3-3', '#B9A88E'],
+    ['五界', '五界的生物都由細胞構成。', [
+      ['原核生物界', '細胞沒有核膜包住的細胞核；單細胞。', [
+        ['細菌', '球菌、桿菌、螺旋菌；有益也有害。', ['大腸桿菌', '乳酸菌', '根瘤菌', '結核桿菌'], '3-3'],
+        ['藍綠菌', '有葉綠素能行光合作用，但沒有細胞核、沒有葉綠體，不是藻類。', ['念珠藻', '螺旋藻'], '3-3']
+      ], '3-3', '#2FA3B5'],
+      ['原生生物界', '有細胞核，構造簡單，多為單細胞，也有多細胞的藻類。', [
+        ['單細胞的原生生物', '草履蟲用纖毛、變形蟲用偽足、眼蟲用鞭毛移動；瘧原蟲會引起瘧疾。', ['草履蟲', '變形蟲', '眼蟲', '瘧原蟲'], '3-3'],
+        ['藻類', '能行光合作用，但沒有根莖葉分化；是水中重要的生產者。', ['矽藻', '小球藻', '紫菜', '海帶', '石蓴'], '3-3']
+      ], '3-3', '#3FA38A'],
+      ['真菌界', '有細胞核、細胞壁，沒有葉綠體；靠分解吸收有機物或寄生，用孢子繁殖。', [
+        ['酵母菌', '單細胞，出芽生殖；做麵包、釀酒。', ['釀酒酵母'], '3-4'],
+        ['黴菌', '由菌絲構成，常長在食物上。', ['麵包黴', '青黴菌', '麴菌', '黃麴菌'], '3-4'],
+        ['蕈類', '菌絲交織成子實體（菇），蕈褶產生孢子。', ['香菇', '木耳', '金針菇', '靈芝'], '3-4']
+      ], '3-4', '#8D6BC2'],
+      ['植物界', '多細胞，有葉綠體，能行光合作用。', [
+        ['蘚苔植物', '沒有維管束，假根，矮小，孢子繁殖。', ['地錢', '土馬騌'], '3-5'],
+        ['蕨類植物', '有維管束和根莖葉，葉背孢子囊堆，孢子繁殖。', ['腎蕨', '山蘇', '鐵線蕨', '筆筒樹'], '3-5'],
+        ['裸子植物', '有種子但種子裸露，沒有花和果實，毬果不是果實。', ['松', '杉', '柏', '銀杏', '蘇鐵'], '3-5'],
+        ['被子植物', '會開花，種子被果皮包住形成果實；種類最多。', [
+          ['單子葉植物', '1 片子葉、平行脈、維管束散生、鬚根、花瓣 3 的倍數。', ['稻', '玉米', '百合', '竹'], '3-5'],
+          ['雙子葉植物', '2 片子葉、網狀脈、維管束環狀、軸根、花瓣 4 或 5 的倍數。', ['花生', '菊', '玫瑰', '榕樹', '芒果'], '3-5']
+        ], '3-5']
+      ], '3-5', '#4FA36B'],
+      ['動物界', '多細胞，沒有細胞壁，攝食其他生物，大多能移動。', [
+        ['無脊椎動物', '沒有脊椎骨，種類最多。', [
+          ['刺絲胞動物', '觸手上有刺絲胞。', ['水母', '珊瑚', '海葵'], '3-6'],
+          ['扁形動物', '身體扁平，有的寄生。', ['渦蟲', '絛蟲'], '3-6'],
+          ['軟體動物', '身體柔軟不分節，多數有殼。', ['蝸牛', '文蛤', '烏賊', '章魚'], '3-6'],
+          ['環節動物', '身體由許多環節構成。', ['蚯蚓', '水蛭', '沙蠶'], '3-6'],
+          ['節肢動物', '外骨骼，身體和附肢分節，會蛻皮；種類最多的動物。', [
+            ['昆蟲類', '頭、胸、腹，3 對足，多有翅。', ['蝴蝶', '蜜蜂', '蟑螂'], '3-6'],
+            ['甲殼類', '多住水中，有堅硬外殼。', ['蝦', '螃蟹'], '3-6'],
+            ['蛛形類', '頭胸部和腹部，4 對足。', ['蜘蛛', '蠍子'], '3-6'],
+            ['多足類', '身體很多節，腳很多。', ['蜈蚣', '馬陸'], '3-6']
+          ], '3-6'],
+          ['棘皮動物', '體表有棘，用管足移動，全部海生。', ['海星', '海膽', '海參'], '3-6']
+        ], '3-6'],
+        ['脊椎動物', '有脊椎骨；只有鳥類和哺乳類是恆溫動物。', [
+          ['魚類', '鰓呼吸、鰭游泳、多有鱗片，變溫。', ['鯉魚', '海馬', '鯊魚'], '3-6'],
+          ['兩生類', '幼體鰓、成體肺和皮膚呼吸，皮膚濕潤，變溫。', ['青蛙', '蟾蜍', '山椒魚'], '3-6'],
+          ['爬蟲類', '鱗片或甲，肺呼吸，產有殼的卵，變溫。', ['蛇', '蜥蜴', '海龜', '鱷魚'], '3-6'],
+          ['鳥類', '羽毛，恆溫，產有殼的卵。', ['麻雀', '企鵝', '鴕鳥'], '3-6'],
+          ['哺乳類', '毛，恆溫，多為胎生，用乳汁哺育幼體。', ['人', '鯨', '蝙蝠', '鴨嘴獸'], '3-6']
+        ], '3-6']
+      ], '3-6', '#E8613C']
+    ], '3-2']
+  ], '3-2'];
+
+  var id = 0, NODES = {}, LEAF = {}, masked = false;
+  function build(n, path, color){
+    var my = 'n' + (id++), c = n[4] || color, kids = n[2];
+    NODES[my] = { n:n, path:path.concat(my) };
+    var leafKids = typeof kids[0] === 'string';
+    var html = '<li class="' + (path.length >= 2 ? 'closed' : '') + '" data-id="' + my + '"><button type="button" class="node' + (n[4] ? ' k' : '') + '" data-id="' + my + '"' + (n[4] ? ' style="--kc:' + c + '"' : '') + '><span class="tw">' + (path.length >= 2 ? '▸' : '▾') + '</span><span class="lab">' + n[0] + '</span></button><ul>';
+    if(leafKids) html += kids.map(function(t){ var lid = 'n' + (id++); LEAF[t] = LEAF[t] || []; LEAF[t].push(lid); NODES[lid] = { leaf:t, parent:n, path:path.concat(my, lid) }; return '<li><button type="button" class="node leaf" data-id="' + lid + '"><span class="lab">' + t + '</span></button></li>'; }).join('');
+    else html += kids.map(function(k){ return build(k, path.concat(my), c); }).join('');
+    return html + '</ul></li>';
+  }
+  $('tree').innerHTML = build(T, [], '');
+  $('names').innerHTML = Object.keys(LEAF).map(function(t){ return '<option value="' + t + '">'; }).join('');
+  function li(nid){ return $('tree').querySelector('li[data-id="' + nid + '"]'); }
+  function setOpen(l, on){ if(!l) return; l.classList.toggle('closed', !on); var tw = l.querySelector(':scope > .node .tw'); if(tw) tw.textContent = on ? '▾' : '▸'; }
+  function show(nid){
+    var N = NODES[nid], box = $('info');
+    if(N.leaf){
+      var names = N.path.slice(0, -1).map(function(p){ return NODES[p].n[0]; }).filter(function(t){ return t !== '生物' && t !== '五界'; });
+      box.innerHTML = '<h3 style="margin-top:0">' + N.leaf + '</h3><p>分類路徑：<br><b>' + names.join(' → ') + '</b></p><p class="dim">' + N.parent[1] + '</p>' + unitLink(N.parent[3]);
+    } else {
+      box.innerHTML = '<h3 style="margin-top:0">' + N.n[0] + '</h3><p>' + N.n[1] + '</p>' + unitLink(N.n[3]);
+    }
+  }
+  function unitLink(u){ var U = P3.UNITS[u]; return U ? '<p><a class="btn small ghost" href="' + U.page + '">回 ' + u + ' ' + U.place + ' 複習 ▶</a></p>' : ''; }
+  $('tree').addEventListener('click', function(e){
+    var b = e.target.closest('.node'); if(!b) return;
+    var nid = b.getAttribute('data-id');
+    if(masked && b.classList.contains('masked')){ b.classList.remove('masked'); P3.sound.play('paper'); show(nid); return; }
+    var l = li(nid); if(l) setOpen(l, l.classList.contains('closed'));
+    P3.sound.play('sel'); show(nid);
+    var seen = P3.store.get('mapSeen', []); if(seen.indexOf(nid) < 0){ seen.push(nid); P3.store.set('mapSeen', seen); if(seen.length === 20) P3.rewardOnce('mindmap', 15, '分類大圖鑑探索 20 個標籤'); }
+  });
+  function all(on){ $('tree').querySelectorAll('li[data-id]').forEach(function(l){ if(l.querySelector('ul')) setOpen(l, on); }); setOpen(li('n0'), true); }
+  document.querySelectorAll('#tools button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-v');
+      if(v === 'open') all(true);
+      if(v === 'close'){ all(false); setOpen(li('n1'), true); setOpen(li(NODES[Object.keys(NODES).filter(function(k){ return NODES[k].n && NODES[k].n[0] === '五界'; })[0]].path.slice(-1)[0]), true); }
+      if(v === 'mask'){
+        masked = !masked; b.setAttribute('aria-pressed', masked);
+        $('tree').querySelectorAll('.node').forEach(function(x){ var N = NODES[x.getAttribute('data-id')]; x.classList.toggle('masked', masked && !N.leaf && N.path.length > 2); });
+        P3.toast(masked ? '標籤遮起來了：先想一想，再點開看答案' : '標籤全部打開');
+      }
+      P3.sound.play('sel');
+    });
+  });
+  function find(){
+    var t = $('q').value.trim(); $('tree').querySelectorAll('.hit').forEach(function(x){ x.classList.remove('hit'); });
+    var ids = LEAF[t]; var fb = $('ffb');
+    if(!t) return;
+    if(!ids){ fb.className = 'fb ng'; fb.textContent = '圖鑑裡還沒有「' + t + '」，試試選單中的生物名稱。'; return; }
+    fb.className = 'fb ok'; fb.textContent = '找到了！已經幫你打開它的位置。';
+    var N = NODES[ids[0]];
+    N.path.slice(0, -1).forEach(function(p){ setOpen(li(p), true); });
+    var b = $('tree').querySelector('.node[data-id="' + ids[0] + '"]'); b.classList.add('hit'); b.classList.remove('masked');
+    b.scrollIntoView({ behavior:'smooth', block:'center' }); show(ids[0]); P3.sound.play('ok');
+  }
+  $('find').addEventListener('click', find);
+  $('q').addEventListener('keydown', function(e){ if(e.key === 'Enter') find(); });
+  show('n0');
+})();
+</script>
+</body>
+</html>

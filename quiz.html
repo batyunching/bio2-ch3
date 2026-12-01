@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挑戰舞台｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+</head>
+<body data-page="quiz" data-root="./">
+<main class="wrap unit-7">
+  <section class="card mt">
+    <div class="page-hero" style="grid-template-columns:auto 1fr auto">
+      <span class="cut" id="heroIc"></span>
+      <div>
+        <span class="gh-code">挑戰舞台｜題庫與錯題本</span>
+        <h1>點亮三層聚光燈</h1>
+        <p>★ 基礎（任務檢核題）→ ★★ 進階 → ★★★ 挑戰。每回合 10 題，答對 8 題以上就點亮那一層的聚光燈！答錯的題目會自動放進<b>錯題本</b>，連續答對 2 次才會移出。</p>
+      </div>
+      <div id="tiers"></div>
+    </div>
+  </section>
+
+  <div class="seg mt" id="tabSeg"><button data-v="play" aria-pressed="true">🎭 開始挑戰</button><button data-v="wb">📒 錯題本 <span id="wbN"></span></button></div>
+
+  <section class="card mt" id="setup">
+    <h3 style="margin-top:0">選擇範圍</h3>
+    <div class="seg" id="scopeSeg"><button data-v="all" aria-pressed="true">全章</button><button data-v="3-1">3-1 古代生物</button><button data-v="3-2">3-2 命名分類</button><button data-v="3-3">3-3 原核原生</button><button data-v="3-4">3-4 真菌</button><button data-v="3-5">3-5 植物</button><button data-v="3-6">3-6 動物</button></div>
+    <h3 class="mt">選擇難度</h3>
+    <div class="seg" id="lvSeg"><button data-v="1" aria-pressed="true">★ 基礎</button><button data-v="2">★★ 進階</button><button data-v="3">★★★ 挑戰</button><button data-v="0">混合</button></div>
+    <p class="dim" id="poolN" style="margin:.6em 0"></p>
+    <button class="btn" id="startBtn">▶ 開始 10 題</button>
+  </section>
+
+  <section class="card mt" id="wbBox" hidden>
+    <h3 style="margin-top:0">📒 我的錯題本</h3>
+    <p class="dim" style="margin-top:0">任務檢核、收工挑戰和這裡答錯的題目都會放進來。每題連續答對 2 次就會移出。</p>
+    <div id="wbList"></div>
+    <button class="btn mt" id="wbStart">▶ 練習錯題</button>
+  </section>
+
+  <section class="card mt" id="play" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b id="pHead"></b><span class="dim" id="pScore"></span></div>
+    <div class="dots" id="pDots"></div>
+    <p style="font-size:1.08rem;font-weight:700" id="pQ"></p>
+    <div id="pOpts"></div>
+    <div class="fb" id="pFb" aria-live="polite"></div>
+    <div class="exp-box" id="pExp" hidden></div>
+    <div class="btns mt"><button class="btn" id="pNext" hidden>▶ 下一題</button><button class="btn ghost small" id="pQuit">結束這回合</button></div>
+  </section>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/common.js"></script>
+<script src="data/selfcheck.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/myths.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  $('heroIc').innerHTML = PAPER.svg('sp_challenge', 110);
+  /* 題庫：★ 來自任務檢核題，★★／★★★ 來自 questions.js */
+  var ALL = {};
+  Object.keys(SELFCHECK).forEach(function(c){ SELFCHECK[c].forEach(function(q, i){ ALL[c + '-s' + i] = { id:c + '-s' + i, c:c, lv:1, q:q.q, o:q.o, a:q.a, e:q.e, m:q.m || {} }; }); });
+  QUESTIONS.forEach(function(q){ ALL[q.id] = q; });
+  var scope = 'all', lv = '1', S = null, BEST = P3.store.get('quizBest', {});
+  function seg(el, cb){ el.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ el.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); P3.sound.play('sel'); cb(b.getAttribute('data-v')); }); }); }
+  function paintTiers(){
+    var F = [['1', '★ 基礎', '#4FA36B'], ['2', '★★ 進階', '#3E7CC9'], ['3', '★★★ 挑戰', '#E8613C']];
+    $('tiers').innerHTML = '<div class="tiers">' + F.map(function(f){ var b = BEST[f[0]] || 0; return '<div class="tier' + (b >= 80 ? ' on' : '') + '" style="--c:' + f[2] + '"><span>' + f[1] + '</span><span class="pct">' + (b ? '最佳 ' + b + '%' : '未挑戰') + '</span></div>'; }).join('') + '</div>';
+    var n = P3.wrongBook.list().filter(function(id){ return ALL[id]; }).length; $('wbN').textContent = n ? '（' + n + '）' : '';
+  }
+  function pool(){ return Object.keys(ALL).map(function(k){ return ALL[k]; }).filter(function(q){ return (scope === 'all' || P3.unitOf(q.c) === scope) && (lv === '0' || String(q.lv) === lv); }); }
+  function paintPool(){ $('poolN').textContent = '這個範圍有 ' + pool().length + ' 題，每回合隨機抽 10 題。'; }
+  seg($('scopeSeg'), function(v){ scope = v; paintPool(); });
+  seg($('lvSeg'), function(v){ lv = v; paintPool(); });
+  seg($('tabSeg'), function(v){ $('setup').hidden = v !== 'play'; $('wbBox').hidden = v !== 'wb'; $('play').hidden = true; if(v === 'wb') paintWb(); });
+  function tag(c){ return c.replace('-c', ' 任務 '); }
+  function paintWb(){
+    var hits = P3.store.get('wbHits', {}), list = P3.wrongBook.list().filter(function(id){ return ALL[id]; });
+    $('wbList').innerHTML = list.length ? list.map(function(id){ var q = ALL[id]; return '<div class="wbi"><span class="tg">' + tag(q.c) + '</span><span style="flex:1">' + q.q + '</span><span class="hit">' + (hits[id] ? '已連對 ' + hits[id] + ' 次' : '') + '</span></div>'; }).join('') : '<p>🎉 錯題本是空的！</p>';
+    $('wbStart').hidden = !list.length;
+  }
+  function start(qs, mode){
+    S = { qs:P3.shuffle(qs).slice(0, 10), i:0, ok:0, mode:mode, res:[] };
+    $('setup').hidden = true; $('wbBox').hidden = true; $('play').hidden = false; ask();
+  }
+  $('startBtn').addEventListener('click', function(){ var p = pool(); if(p.length) start(p, 'play'); });
+  $('wbStart').addEventListener('click', function(){ start(P3.wrongBook.list().filter(function(id){ return ALL[id]; }).map(function(id){ return ALL[id]; }), 'wb'); });
+  function back(){ $('play').hidden = true; if(S && S.mode === 'wb'){ $('wbBox').hidden = false; paintWb(); } else $('setup').hidden = false; paintTiers(); }
+  $('pQuit').addEventListener('click', back);
+  function dots(){ $('pDots').innerHTML = S.qs.map(function(q, k){ return '<span class="' + (k < S.res.length ? (S.res[k] ? 'ok' : 'ng') : k === S.i ? 'cur' : '') + '"></span>'; }).join(''); }
+  function ask(){
+    if(S.i >= S.qs.length) return finish();
+    var q = S.qs[S.i], order = P3.shuffle(q.o.map(function(_, k){ return k; }));
+    $('pHead').textContent = (S.mode === 'wb' ? '📒 錯題本練習　' : '第 ' + (S.i + 1) + ' / ' + S.qs.length + ' 題　') + '★★★'.slice(0, q.lv) + '　' + tag(q.c);
+    $('pScore').textContent = '答對 ' + S.ok + ' 題'; dots();
+    $('pQ').innerHTML = q.q; $('pFb').textContent = ''; $('pExp').hidden = true; $('pNext').hidden = true;
+    $('pOpts').innerHTML = '<ul class="opts">' + order.map(function(k){ return '<li><button type="button" data-k="' + k + '">' + q.o[k] + '</button></li>'; }).join('') + '</ul>';
+    var done = false;
+    $('pOpts').querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){
+      if(done) return; done = true;
+      var k = Number(b.getAttribute('data-k')), ok = k === q.a;
+      b.classList.add(ok ? 'ok' : 'ng'); if(!ok) $('pOpts').querySelector('[data-k="' + q.a + '"]').classList.add('ok');
+      $('pFb').className = 'fb ' + (ok ? 'ok' : 'ng'); $('pFb').textContent = ok ? '○ 答對了！' : '✕ 答錯了，已放進錯題本。';
+      $('pExp').hidden = false; $('pExp').textContent = q.e; P3.sound.play(ok ? 'ok' : 'ng');
+      P3.record(q.c, ok, ok ? '' : (q.m && q.m[k]) || '', q.id, 'quiz');
+      var hits = P3.store.get('wbHits', {});
+      if(ok){ S.ok++; if(P3.wrongBook.list().indexOf(q.id) >= 0){ hits[q.id] = (hits[q.id] || 0) + 1; if(hits[q.id] >= 2){ P3.wrongBook.remove(q.id); delete hits[q.id]; $('pFb').textContent += ' 連續答對 2 次，移出錯題本！'; } } }
+      else { P3.wrongBook.add(q.id); delete hits[q.id]; }
+      P3.store.set('wbHits', hits);
+      S.res.push(ok); $('pScore').textContent = '答對 ' + S.ok + ' 題'; dots();
+      $('pNext').hidden = false; $('pNext').textContent = S.i === S.qs.length - 1 ? '▶ 看結果' : '▶ 下一題'; $('pNext').focus();
+    }); });
+  }
+  $('pNext').addEventListener('click', function(){ S.i++; ask(); });
+  function finish(){
+    var pct = Math.round(S.ok / S.qs.length * 100);
+    if(S.mode === 'play' && lv !== '0' && S.qs.length >= 10){
+      var prev = BEST[lv] || 0; if(pct > prev){ BEST[lv] = pct; P3.store.set('quizBest', BEST); }
+      if(pct >= 80 && prev < 80){ P3.rewardOnce('tier-' + lv, 20, '挑戰舞台第 ' + lv + ' 層聚光燈點亮'); }
+    }
+    if(S.ok) P3.tags.add(S.ok, '');
+    var msg = pct >= 80 ? '太厲害了！聚光燈亮起來了！' : pct >= 60 ? '不錯喔，再看看錯題本！' : '先回舞台複習重點，再來挑戰！';
+    $('pHead').textContent = '結果'; $('pQ').innerHTML = '答對 ' + S.ok + ' / ' + S.qs.length + ' 題（' + pct + '%）　' + msg;
+    $('pOpts').innerHTML = '<div class="btns"><button class="btn" id="again">▶ 再來一回</button></div>'; $('pFb').textContent = ''; $('pExp').hidden = true; $('pNext').hidden = true;
+    P3.sound.play(pct >= 80 ? 'win' : 'ok'); paintTiers(); $('pDots').innerHTML = '';
+    $('again').addEventListener('click', back);
+  }
+  paintTiers(); paintPool();
+  if(window.BIO_ACCOUNT && BIO_ACCOUNT.ready) BIO_ACCOUNT.ready.then(function(){ setTimeout(function(){ BEST = P3.store.get('quizBest', {}); paintTiers(); }, 300); }, function(){});
+})();
+</script>
+</body>
+</html>

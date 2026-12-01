@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學名糾錯工坊｜紙片遊樂場｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+<style>
+.label{ position:relative; max-width:460px; margin:14px auto 0; background:#FFFBF0; border:3px solid var(--ink); border-radius:14px; padding:18px 18px 16px; text-align:center; box-shadow:var(--thick); transform:rotate(-1.2deg); }
+.label::before{ content:''; position:absolute; left:50%; top:-12px; width:70px; height:22px; margin-left:-35px; background:rgba(247,197,72,.75); border:1.5px solid rgba(59,47,42,.3); transform:rotate(3deg); }
+.label .who{ font:700 .95rem var(--title); color:var(--dim); }
+.label .kind{ display:inline-block; font:700 .75rem var(--title); padding:1px 8px; border-radius:999px; border:1.5px solid var(--ink); background:#fff; margin-left:6px; vertical-align:2px; }
+.label .nm{ display:block; margin-top:8px; font:400 2rem/1.3 Georgia, 'Times New Roman', serif; letter-spacing:.02em; overflow-wrap:anywhere; }
+.label .nm.it{ font-style:italic; }
+.label .nm.hand{ font-family:'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Chalkboard SE', cursive; font-size:1.8rem; }
+.label .nm.ul{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
+.label.lined{ background:repeating-linear-gradient(#FFFBF0 0 30px, #DCE8F2 30px 32px); }
+.label .stamp-mark{ position:absolute; right:12px; top:4px; font:700 2.6rem/1 var(--title); transform:rotate(-12deg); opacity:.85; }
+.judge{ display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:460px; margin:16px auto 0; }
+.judge button{ min-height:60px; border:3px solid var(--ink); border-radius:12px; font:700 1.2rem var(--title); cursor:pointer; box-shadow:0 4px 0 var(--ink); color:var(--ink); }
+.judge .o{ background:#DDF0E0; } .judge .x{ background:#FBE1DA; }
+.judge button:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+.reasons{ display:grid; gap:8px; max-width:560px; margin:14px auto 0; }
+.reasons p{ margin:0; font-weight:700; text-align:center; }
+.reasons button{ min-height:52px; text-align:left; border:2px solid var(--ink); border-radius:10px; background:#fff; font:500 .98rem/1.4 var(--read); color:var(--ink); cursor:pointer; padding:6px 12px; }
+.reasons button.ok{ background:#CDEBD4; font-weight:700; } .reasons button.ng{ background:#FBE1DA; animation:shake .35s; }
+.reasons button:disabled{ cursor:default; }
+.rules{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-top:10px; }
+.rules div{ background:#fff; border:2px solid var(--ink); border-radius:10px; padding:6px 10px; font-size:.9rem; }
+.fix{ display:block; margin-top:4px; }
+</style>
+</head>
+<body data-page="games" data-root="../">
+<main class="wrap unit-7" style="--u:#D9A21B;--ud:#A87A0C">
+  <section class="card mt" id="hero"></section>
+
+  <section class="card mt" id="play">
+    <div class="game-top">
+      <span>分數 <span class="big" id="sc">0</span></span>
+      <span class="combo" id="combo"></span>
+      <span id="cnt">一批 12 張</span>
+      <span style="flex:1"></span>
+      <span id="lives"></span>
+    </div>
+    <div class="mt" id="q" style="min-height:300px"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="btns mt" style="justify-content:center"><button class="btn" id="go">▶ 開工檢查標籤</button></div>
+    <p class="dim" style="font-size:.85rem;margin:8px 0 0">每一張標籤上寫著一個學名。先判斷它<b>寫對了</b>還是<b>寫錯了</b>（+5 分），再選出<b>判斷的原因</b>（+10 分，連續答對 3 次以上再 +5）。第一步判斷錯了會用掉一張備用標籤。不用背學名，只要記得命名規則！</p>
+  </section>
+
+  <section class="card mt" id="end" hidden></section>
+  <p class="mt"><a class="btn ghost" href="index.html">◀ 回遊樂場</a></p>
+</main>
+<script src="../js/paper.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  var lb = GAME.hero($('hero'), 'sticker', '亂貼怪偷偷改了工坊裡的學名標籤！有的寫對、有的寫錯。請你當<b>檢查員</b>：判斷每張標籤的學名寫得對不對，再說出<b>對在哪裡、錯在哪裡</b>。');
+
+  /* 生物：[俗名, 屬名, 種小名, 英文俗名]（不用背，只是拿來出題） */
+  var BASE = [
+    ['人', 'Homo', 'sapiens', 'Human being'], ['稻', 'Oryza', 'sativa', 'Asian rice'], ['老虎', 'Panthera', 'tigris', 'Bengal tiger'],
+    ['獅子', 'Panthera', 'leo', 'African lion'], ['家貓', 'Felis', 'catus', 'House cat'], ['玉米', 'Zea', 'mays', 'Sweet corn'],
+    ['大腸桿菌', 'Escherichia', 'coli', 'Gut bacteria'], ['銀杏', 'Ginkgo', 'biloba', 'Maidenhair tree'], ['豌豆', 'Pisum', 'sativum', 'Garden pea'],
+    ['果蠅', 'Drosophila', 'melanogaster', 'Fruit fly'], ['番茄', 'Solanum', 'lycopersicum', 'Red tomato'], ['石虎', 'Prionailurus', 'bengalensis', 'Leopard cat'],
+    ['狗', 'Canis', 'familiaris', 'Pet dog'], ['香菇', 'Lentinula', 'edodes', 'Shiitake mushroom']
+  ];
+  /* 判斷的原因 */
+  var R = {
+    ok:   '屬名在前、種小名在後；屬名第一個字母大寫，種小名全部小寫；印刷用斜體。',
+    okH:  '手寫的學名不方便寫斜體，所以在下面畫底線代替；大小寫也都正確。',
+    latin:'不是用拉丁文寫的，用了中文或英文的俗名。',
+    gLow: '屬名的第一個字母沒有大寫。',
+    gCap: '屬名只有第一個字母大寫，後面的字母要小寫。',
+    sUp:  '種小名不能大寫，要全部小寫。',
+    one:  '只寫了一個字，少了種小名（學名要有兩個字）。',
+    order:'屬名和種小名的順序顛倒了，屬名要在前面。',
+    ital: '印刷的學名要用斜體（手寫要畫底線），這裡兩個都沒有。'
+  };
+  var FAKE = ['因為是英文，全世界的人都看得懂。', '因為兩個字的第一個字母都大寫，看起來比較正式。', '因為寫出了這種生物的中文名字。', '因為學名可以依照地區自由改寫。'];
+  var ERR = ['latin', 'gLow', 'gCap', 'sUp', 'one', 'order', 'ital'];
+  function cap(w){ return w.charAt(0).toUpperCase() + w.slice(1); }
+  function mythOf(t){ return t === 'latin' || t === 'one' || t === 'order' ? 'C5' : 'C6'; }
+  /* 依照錯誤種類做出一張標籤 */
+  function make(b, type){
+    var g = b[1], s = b[2], L = { who:b[0], type:type, it:true, ul:false, hand:false, good:'<i>' + g + ' ' + s + '</i>' };
+    switch(type){
+      case 'ok':    L.txt = g + ' ' + s; break;
+      case 'okH':   L.txt = g + ' ' + s; L.it = false; L.ul = true; L.hand = true; break;
+      case 'latin': L.txt = Math.random() < .5 ? b[3] : g + ' ' + b[0]; break;
+      case 'gLow':  L.txt = g.toLowerCase() + ' ' + s; break;
+      case 'gCap':  L.txt = g.toUpperCase() + ' ' + s; break;
+      case 'sUp':   L.txt = g + ' ' + (Math.random() < .5 ? s.toUpperCase() : cap(s)); break;
+      case 'one':   L.txt = g; break;
+      case 'order': L.txt = s + ' ' + g; break;
+      case 'ital':  L.txt = g + ' ' + s; L.it = false; if(Math.random() < .4) L.hand = true; break;
+    }
+    L.right = type === 'ok' || type === 'okH';
+    return L;
+  }
+  var S;
+  function paint(){
+    $('sc').textContent = S.score; $('combo').textContent = S.combo >= 2 ? '連續答對 ×' + S.combo : '';
+    $('cnt').textContent = '第 ' + Math.min(S.i + 1, S.list.length) + ' / ' + S.list.length + ' 張'; $('lives').innerHTML = GAME.lifeHtml(S.lives);
+  }
+  function newGame(){
+    var types = ['ok', 'ok', 'ok', 'okH'].concat(ERR, P3.shuffle(ERR).slice(0, 1));
+    var bases = P3.shuffle(BASE);
+    S = { list:P3.shuffle(types).map(function(t, k){ return make(bases[k % bases.length], t); }), i:0, score:0, combo:0, lives:3, ok:0, over:false };
+    $('go').hidden = true; $('end').hidden = true; paint(); ask();
+  }
+  function labelHtml(L, mark){
+    return '<div class="label' + (L.hand ? ' lined' : '') + '"><span class="who">' + L.who + '的學名</span><span class="kind">' + (L.hand ? '✍️ 手寫' : '📄 印刷') + '</span>' +
+      '<span class="nm' + (L.it ? ' it' : '') + (L.ul ? ' ul' : '') + (L.hand ? ' hand' : '') + '">' + L.txt + '</span>' + (mark ? '<span class="stamp-mark" style="color:' + (mark === '○' ? 'var(--ok)' : 'var(--ng)') + '">' + mark + '</span>' : '') + '</div>';
+  }
+  function ask(){
+    var L = S.list[S.i];
+    $('fb').className = 'fb'; $('fb').textContent = '';
+    $('q').innerHTML = labelHtml(L) + '<div class="judge"><button type="button" class="o" data-v="1">○ 寫對了</button><button type="button" class="x" data-v="0">✕ 寫錯了</button></div>';
+    P3.sound.play('paper');
+    var lock = false;
+    $('q').querySelectorAll('.judge button').forEach(function(b){ b.addEventListener('click', function(){
+      if(lock) return; lock = true;
+      var said = b.getAttribute('data-v') === '1';
+      if(said === L.right){ S.score += 5; P3.sound.play('stick'); paint(); return reasons(L); }
+      S.combo = 0; S.lives--; P3.sound.play('ng'); paint();
+      P3.record('3-2-c3', false, mythOf(L.type), 'sticker-' + L.type, 'game');
+      $('q').innerHTML = labelHtml(L, L.right ? '○' : '✕');
+      done('✕ 判斷錯了！這張標籤<b>' + (L.right ? '寫對了' : '寫錯了') + '</b>。' + (L.right ? R[L.type] : '錯在：' + R[L.type] + '<span class="fix">正確寫法：' + L.good + '（手寫：<u>' + L.good.replace(/<\/?i>/g, '') + '</u>）</span>'), true);
+    }); });
+  }
+  function reasons(L){
+    var opts;
+    if(L.right) opts = [R[L.type], L.type === 'ok' ? R.okH : R.ok].concat(P3.shuffle(FAKE).slice(0, 2));
+    else opts = [R[L.type]].concat(P3.shuffle(ERR.filter(function(t){ return t !== L.type && !(L.type === 'one' && (t === 'order' || t === 'sUp')) && !(L.type === 'order' && (t === 'gLow' || t === 'sUp' || t === 'gCap')); })).slice(0, 3).map(function(t){ return R[t]; }));
+    var good = R[L.type];
+    $('q').innerHTML = labelHtml(L, L.right ? '○' : '✕') + '<div class="reasons"><p>' + (L.right ? '答對了！為什麼說它<b>寫對了</b>？' : '答對了！它<b>錯在哪裡</b>？') + '</p>' +
+      P3.shuffle(opts).map(function(o){ return '<button type="button">' + o + '</button>'; }).join('') + '</div>';
+    var lock = false;
+    $('q').querySelectorAll('.reasons button').forEach(function(b){ b.addEventListener('click', function(){
+      if(lock) return; lock = true;
+      var ok = b.textContent === good;
+      $('q').querySelectorAll('.reasons button').forEach(function(x){ x.disabled = true; if(x.textContent === good) x.classList.add('ok'); });
+      if(ok){
+        S.combo++; S.ok++; var add = 10 + (S.combo >= 3 ? 5 : 0); S.score += add; P3.sound.play('ok');
+        P3.record('3-2-c3', true, '', 'sticker-' + L.type, 'game');
+        done('○ 完全正確！+' + add + (L.right ? '' : '<span class="fix">改正後：' + L.good + '</span>'));
+      } else {
+        b.classList.add('ng'); S.combo = 0; P3.sound.play('ng');
+        P3.record('3-2-c3', false, mythOf(L.type), 'sticker-' + L.type, 'game');
+        done('✕ 判斷對了，但原因不對。正確的原因：' + good + (L.right ? '' : '<span class="fix">改正後：' + L.good + '</span>'), true);
+      }
+      paint();
+    }); });
+  }
+  function done(html, bad){
+    var fb = $('fb'); fb.className = 'fb ' + (bad ? 'ng' : 'ok'); fb.innerHTML = html;
+    var last = S.lives <= 0 || S.i >= S.list.length - 1;
+    var nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn small mt'; nx.textContent = last ? '▶ 看結果' : '▶ 下一張';
+    fb.appendChild(document.createElement('br')); fb.appendChild(nx); nx.focus({ preventScroll:true });
+    nx.addEventListener('click', function(){ if(last) return end(); S.i++; paint(); ask(); });
+  }
+  function rules(){
+    return '<div class="rules"><div>① 用<b>拉丁文</b>，全世界通用</div><div>② <b>屬名＋種小名</b>兩個字（二名法）</div><div>③ 屬名<b>第一個字母大寫</b>，其餘小寫</div><div>④ 種小名<b>全部小寫</b></div><div>⑤ 印刷用<b><i>斜體</i></b>，手寫在下面<b><u>畫底線</u></b></div></div>';
+  }
+  function end(){
+    S.over = true; $('fb').textContent = '';
+    $('q').innerHTML = '<p style="text-align:center;font:700 1.2rem var(--title)">📋 學名寫法重點</p>' + rules();
+    GAME.finish({ game:'sticker', score:S.score, el:$('end'), board:lb, again:newGame, who:'籤籤',
+      msg:'你完整說對了 <b>' + S.ok + '</b> 張標籤的原因！學名不用背，只要記得規則：<b>屬名＋種小名</b>、屬名大寫開頭、種小名全小寫、印刷用斜體、手寫畫底線。' });
+    $('go').hidden = false; $('go').textContent = '▶ 再檢查一批';
+  }
+  $('q').innerHTML = '<div style="text-align:center"><span class="cut" style="display:inline-block">' + PAPER.svg('qianqian', 100, { cls:'sway' }) + '</span><p style="font-weight:700;margin:.4em 0">開工前，先複習學名的 5 條規則：</p></div>' + rules();
+  $('go').addEventListener('click', newGame);
+})();
+</script>
+</body>
+</html>

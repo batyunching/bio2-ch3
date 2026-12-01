@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>補紙小舖｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+</head>
+<body data-page="analysis" data-root="./">
+<main class="wrap unit-1">
+  <section class="card mt">
+    <div class="page-hero">
+      <span class="cut" id="heroIc"></span>
+      <div>
+        <span class="gh-code">補紙小舖｜我的迷思分析</span>
+        <h1>把紙上的破洞補起來</h1>
+        <div id="intro" class="mt"></div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="mt" style="margin-top:26px">🩹 我的破洞（依答錯次數排序）</h2>
+  <div id="myList"></div>
+
+  <h2 class="mt" style="margin-top:26px">📊 31 個任務的掌握度</h2>
+  <p class="dim" style="margin-top:-6px">綠色：答對率 80% 以上；黃色：50～79%；紅色：未滿 50%；灰色：還沒作答。點任務可以回去複習。</p>
+  <div class="mgrid" id="mGrid"></div>
+
+  <details class="card mt"><summary style="font-weight:700;cursor:pointer">📚 看第3章全部常見迷思</summary><div id="allMyths" class="mt"></div></details>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/common.js"></script>
+<script src="data/selfcheck.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/myths.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  $('heroIc').innerHTML = PAPER.svg('sp_mend', 120);
+  P3.talk($('intro'), [
+    { who:'清哥', mood:'oops', t:'咦？我的筆記本身體破了好幾個洞……每個洞都是答錯時掉進去的「迷思」。' },
+    { who:'卷卷館長', t:'讀完破洞旁邊的「正確觀念」，再<b>連續答對 2 題</b>，就能貼上補丁！補好第一個洞，可以得到「補紙達人」貼紙。' }
+  ]);
+  var ALL = {};
+  Object.keys(SELFCHECK).forEach(function(c){ SELFCHECK[c].forEach(function(q, i){ ALL[c + '-s' + i] = { id:c + '-s' + i, c:c, q:q.q, o:q.o, a:q.a, e:q.e, m:q.m || {} }; }); });
+  QUESTIONS.forEach(function(q){ ALL[q.id] = q; });
+  var NAME = {}; P3.CONCEPTS.forEach(function(c){ NAME[c.id] = c.t; });
+  function render(){
+    var ans = P3.store.get('answers', []), cnt = {}, mended = P3.store.get('mended', []);
+    ans.forEach(function(a){ if(a.m && MYTHS[a.m]) cnt[a.m] = (cnt[a.m] || 0) + 1; });
+    var keys = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; });
+    $('myList').innerHTML = keys.length ? keys.map(function(k){
+      var M = MYTHS[k], U = P3.UNITS[M.u], done = mended.indexOf(k) >= 0;
+      return '<div class="card myth' + (done ? ' mended' : '') + '"><div class="hole" aria-hidden="true"></div><div><div class="t">✕ ' + M.t + '</div><div class="r">○ ' + M.fix + '</div>' +
+        '<div style="font-size:.85rem;margin-top:4px">' + M.u + ' ' + U.place + '　<a href="' + U.page + '">回去複習 ↗</a></div>' +
+        '<div class="btns mt">' + (done ? '<span style="color:var(--ok);font-weight:700">🩹 已經補好了</span>' : '<button class="btn small" data-mend="' + k + '">🩹 補這個洞（連續答對 2 題）</button>') + '</div><div id="mend-' + k + '"></div></div>' +
+        '<div class="n"><b>' + cnt[k] + '</b>次掉進去</div></div>';
+    }).join('') : '<div class="card" style="text-align:center"><span class="cut" style="display:inline-block">' + PAPER.svg('qingge', 100, { mood:'wow', cls:'hop' }) + '</span><p style="font-weight:700">目前沒有發現破洞！去舞台任務、挑戰舞台或遊樂場多做幾題，這裡會幫你找出容易搞混的地方。</p></div>';
+    $('myList').querySelectorAll('[data-mend]').forEach(function(b){ b.addEventListener('click', function(){ mend(b.getAttribute('data-mend')); }); });
+    var mast = P3.store.get('mastery', {});
+    $('mGrid').innerHTML = P3.CONCEPTS.map(function(c){
+      var m = mast[c.id], p = m && m.n ? m.ok / m.n : null, k = p == null ? '#D8CDBA' : p >= .8 ? '#4FA36B' : p >= .5 ? '#F7C548' : '#E8613C';
+      return '<a class="mc" style="--k:' + k + '" href="' + P3.UNITS[c.unit].page + '#' + c.id + '"><small>' + c.id.replace('-c', ' 任務 ') + '</small><b>' + (p == null ? '—' : Math.round(p * 100) + '%') + '</b><br>' + c.t + '</a>';
+    }).join('');
+    var byU = {};
+    Object.keys(MYTHS).forEach(function(k){ (byU[MYTHS[k].u] = byU[MYTHS[k].u] || []).push(k); });
+    $('allMyths').innerHTML = Object.keys(byU).sort().map(function(u){
+      return '<h3 style="margin:.8em 0 .2em">' + u + ' ' + P3.UNITS[u].place + '</h3>' + byU[u].map(function(k){ return '<div class="amyth"><b style="color:var(--ng)">✕ ' + MYTHS[k].t + '</b><br><span style="color:var(--ok)">○ ' + MYTHS[k].fix + '</span></div>'; }).join('');
+    }).join('');
+  }
+  function mend(k){
+    var M = MYTHS[k], box = $('mend-' + k);
+    var list = Object.keys(ALL).map(function(id){ return ALL[id]; });
+    var pool = list.filter(function(q){ return q.m && Object.keys(q.m).some(function(i){ return q.m[i] === k; }); });
+    if(pool.length < 2) pool = pool.concat(list.filter(function(q){ return P3.unitOf(q.c) === M.u && pool.indexOf(q) < 0; }));
+    var qs = P3.shuffle(pool).slice(0, 2), i = 0;
+    function ask(){
+      if(i >= 2){
+        var l = P3.store.get('mended', []); if(l.indexOf(k) < 0){ l.push(k); P3.store.set('mended', l); }
+        P3.sound.play('win'); P3.tags.add(10, '補好一個破洞'); P3.badges.add('mender', '補紙達人'); render(); return;
+      }
+      var q = qs[i], order = P3.shuffle(q.o.map(function(_, n){ return n; }));
+      box.innerHTML = '<p style="font-weight:700;margin:.8em 0 .3em">第 ' + (i + 1) + ' / 2 張補丁：' + q.q + '</p><ul class="opts">' + order.map(function(n){ return '<li><button type="button" data-k="' + n + '">' + q.o[n] + '</button></li>'; }).join('') + '</ul><div class="fb" aria-live="polite"></div>';
+      var done = false;
+      box.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){
+        if(done) return; done = true;
+        var n = Number(b.getAttribute('data-k')), ok = n === q.a, fb = box.querySelector('.fb');
+        b.classList.add(ok ? 'ok' : 'ng'); P3.record(q.c, ok, ok ? '' : (q.m && q.m[n]) || '', q.id, 'mend'); P3.sound.play(ok ? 'ok' : 'ng');
+        if(ok){ fb.className = 'fb ok'; fb.textContent = '○ 貼好一張補丁！'; i++; setTimeout(ask, 900); }
+        else { fb.className = 'fb ng'; fb.innerHTML = '✕ 補丁掉下來了… ' + q.e + '<br><button class="btn small mt" type="button">重新補</button>'; fb.querySelector('button').addEventListener('click', function(){ i = 0; qs = P3.shuffle(pool).slice(0, 2); ask(); }); }
+      }); });
+    }
+    ask();
+  }
+  render();
+  if(window.BIO_ACCOUNT && BIO_ACCOUNT.ready) BIO_ACCOUNT.ready.then(function(){ setTimeout(render, 300); }, function(){});
+})();
+</script>
+</body>
+</html>

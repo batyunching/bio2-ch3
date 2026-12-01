@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形形色色賓果｜紙片遊樂場｜下冊第3章 形形色色的生物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://batyunching.github.io/bio/js/account.js" data-chapter="b2ch3" data-prefix="b2ch3."></script>
+<style>
+.code-in{ font:700 2rem var(--title); letter-spacing:.3em; text-align:center; width:100%; min-height:64px; border-radius:14px; border:3px solid #E6D4B4; background:#fff; color:var(--ink); }
+.bigcode{ font:700 4.4rem var(--title); letter-spacing:.2em; color:var(--u7d); text-align:center; line-height:1.1; }
+.url{ text-align:center; word-break:break-all; color:var(--dim); font-size:.85rem; }
+.players{ display:flex; gap:6px; flex-wrap:wrap; } .players span{ padding:2px 10px; background:#FBF0DA; border-radius:999px; font-size:.85rem; font-weight:700; }
+.clue{ font:700 1.6rem var(--title); text-align:center; padding:20px 16px; min-height:140px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; }
+.clue small{ font-size:1rem; color:var(--dim); } .clue .ans{ color:var(--u7d); font-size:1.9rem; }
+.hostgrid{ display:grid; grid-template-columns:2fr 1fr; gap:16px; } @media (max-width:900px){ .hostgrid{ grid-template-columns:1fr; } }
+.bcard{ display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; max-width:680px; margin:0 auto; }
+.bcard button{ aspect-ratio:1/1; border:none; border-radius:14px; background:#fff; color:var(--ink); font:700 clamp(.72rem, 2.4vw, 1rem) var(--title); cursor:pointer; padding:4px; line-height:1.25; box-shadow:0 0 0 2px #E6D4B4, 0 4px 0 #E6D4B4; }
+.bcard button.on{ background:var(--u7); color:#fff; box-shadow:0 0 0 2px var(--u7d), 0 4px 0 var(--u7d); }
+.bcard button.free{ background:#B54C7B; color:#fff; }
+.bcard button.line{ outline:4px dashed #F7C548; outline-offset:-4px; }
+.bcard button.shake{ animation:shake .3s steps(3); }
+.bgate{ display:grid; grid-template-columns:1fr 1fr; gap:22px; } @media (max-width:700px){ .bgate{ grid-template-columns:1fr; } }
+.bingo-ov{ position:fixed; inset:0; z-index:9500; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(74,52,38,.6); color:#fff; pointer-events:none; animation:bfade 3.4s steps(8) forwards; font:700 1.4rem var(--title); }
+.bingo-ov b{ font-size:5rem; color:#F7C548; text-shadow:0 6px 0 #C56F22; }
+@keyframes bfade{ 0%, 80%{ opacity:1; } 100%{ opacity:0; } }
+
+</style>
+</head>
+<body data-page="games" data-root="../">
+<main class="wrap unit-7">
+  <section class="card mt">
+    <div class="game-hero" style="grid-template-columns:auto 1fr">
+      <span class="cut gh-ic" id="heroIc"></span>
+      <div>
+        <span class="gh-code">紙片遊樂場｜全班一起玩</span>
+        <h1>形形色色賓果</h1>
+        <p style="margin:0">老師在大螢幕開房出題，學生用平板輸入房號加入。看到提示，就在自己的賓果卡上點出正確的關鍵詞，連成一條線就 BINGO！</p>
+      </div>
+    </div>
+  </section>
+  <div id="gate" class="bgate mt" style="margin-top:22px">
+    <div class="card" id="hostBox">
+      <h2>👩‍🏫 老師開房</h2>
+      <p>在教室大螢幕上開房，題目來自全章 40 個關鍵詞（3-1 到 3-6）。</p>
+      <div class="btns"><button class="btn" type="button" id="createBtn">建立新房間</button><button class="btn ghost" type="button" id="resumeBtn" hidden>回到上一局</button></div>
+      <p class="dim" id="hostNote" style="font-size:.85rem"></p>
+      <div id="demoBox" hidden><p style="font-size:.9rem">沒有連線時，可以先用一台裝置試玩：自己按「下一題」，再在卡上點答案。</p><button class="btn ghost" type="button" id="demoBtn">🧪 單機試玩</button></div>
+    </div>
+    <div class="card">
+      <h2>🙋 學生加入</h2>
+      <label for="roomIn">輸入老師螢幕上的 4 位數房號</label>
+      <input class="code-in" id="roomIn" inputmode="numeric" maxlength="4" autocomplete="off">
+      <div class="btns mt"><button class="btn" type="button" id="joinBtn">加入 ▶</button></div>
+      <div class="fb ng" id="joinErr"></div>
+    </div>
+  </div>
+  <div id="host" hidden class="mt">
+    <div class="hostgrid">
+      <div>
+        <div class="card" id="waitBox">
+          <p style="text-align:center;margin:0">房號</p><div class="bigcode" id="hCode"></div>
+          <p class="url" id="hUrl"></p>
+          <p>已加入 <b id="hCount">0</b> 人</p>
+          <div class="players" id="hPlayers"></div>
+          <div class="btns mt"><button class="btn" type="button" id="startGame">▶ 開始遊戲</button></div>
+        </div>
+        <div class="card" id="playBox" hidden>
+          <div class="clue" id="hClue"></div>
+          <div class="btns mt">
+            <button class="btn ghost" type="button" id="reveal">公布答案</button>
+            <button class="btn" type="button" id="nextQ">下一題 ▶</button>
+            <b id="hTimer"></b><span style="flex:1"></span>
+            <button class="btn ghost" type="button" id="endGame">結束遊戲</button>
+          </div>
+          <p class="dim" style="font-size:.85rem" id="hCalled"></p>
+        </div>
+      </div>
+      <div class="card"><h3>連線榜</h3><ol class="board" id="hHonor"><li>還沒有人連線</li></ol></div>
+    </div>
+  </div>
+  <div id="stu" hidden class="mt">
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700"><span id="sWho"></span><span>房號 <span id="sCode"></span></span><span id="sLines">連線 0 條</span></div>
+      <div class="clue" id="sClue" style="font-size:1.2rem;min-height:90px">等老師開始…</div>
+      <div class="btns" id="demoCtl" hidden style="justify-content:center"><button class="btn small" type="button" id="demoNext">下一題 ▶</button><button class="btn ghost small" type="button" id="demoAns">公布答案</button></div>
+    </div>
+    <div class="bcard" id="card"></div>
+    <p class="dim" style="text-align:center;font-size:.85rem">只有老師已經出過的關鍵詞才能點。點錯不扣分，但要想清楚喔！</p>
+  </div>
+  <p class="mt"><a class="btn ghost" href="index.html">◀ 回遊樂場</a></p>
+</main>
+
+<script src="../js/paper.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/board.js"></script>
+<script src="../data/terms.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = P3.$;
+  $('heroIc').innerHTML = PAPER.svg('sp_park', 110);
+  var mh = document.createElement('div'); mh.className = 'bgm-holder'; $('heroIc').nextElementSibling.appendChild(mh); P3.bgm.arm(mh);
+  var BYID = {}; TERMS.forEach(function(t){ BYID[t.id] = t; });
+  var PATH = 'bingo-b2ch3/rooms/';
+  var SITE = 'https://batyunching.github.io/bio2-ch3/games/bingo.html';
+  var db = null, acct = null;
+  function ready(){ return window.BIO_ACCOUNT && BIO_ACCOUNT.ready ? BIO_ACCOUNT.ready : Promise.resolve(null); }
+  ready().then(function(){
+    acct = window.BIO_ACCOUNT && BIO_ACCOUNT.user ? BIO_ACCOUNT : null;
+    if(acct && window.firebase && firebase.database) db = firebase.database();
+    if(!db){ $('hostNote').textContent = '需要登入（並在學校網址上開啟）才能連線。'; $('createBtn').disabled = true; $('joinBtn').disabled = true; $('demoBox').hidden = false; return; }
+    if(acct.sid && !acct.isTeacher) $('hostBox').hidden = true;
+    var saved = P3.store.get('bingoHost', null); if(saved && acct.isTeacher) $('resumeBtn').hidden = false;
+    var q = new URLSearchParams(location.search).get('room'); if(q) $('roomIn').value = q;
+  }, function(){ $('hostNote').textContent = '需要登入才能連線。'; $('createBtn').disabled = true; $('joinBtn').disabled = true; $('demoBox').hidden = false; });
+
+  /* ================= 老師端 ================= */
+  var H = null;
+  $('createBtn').addEventListener('click', async function(){
+    var code;
+    for(var i = 0; i < 20; i++){ code = String(1000 + Math.floor(Math.random() * 9000)); var s = await db.ref(PATH + code + '/info').get(); if(!s.exists()) break; }
+    var deck = P3.shuffle(TERMS.map(function(t){ return t.id; }));
+    await db.ref(PATH + code).set({ info:{ status:'wait', created:firebase.database.ServerValue.TIMESTAMP, host:acct.user.uid }, deck:deck.join(','), turn:{ n:0, state:'wait' } });
+    P3.store.set('bingoHost', { code:code });
+    host(code);
+  });
+  $('resumeBtn').addEventListener('click', async function(){
+    var s = P3.store.get('bingoHost', null), info = s && (await db.ref(PATH + s.code + '/info').get()).val();
+    if(!info){ P3.toast('找不到上一局的房間'); P3.store.set('bingoHost', null); $('resumeBtn').hidden = true; return; }
+    host(s.code);
+  });
+  function host(code){
+    var R = db.ref(PATH + code);
+    H = { code:code, R:R, n:0, deck:[], players:{}, timer:null };
+    $('gate').hidden = true; $('host').hidden = false;
+    $('hCode').textContent = code; $('hUrl').textContent = SITE + '?room=' + code;
+    R.child('deck').get().then(function(s){ H.deck = (s.val() || '').split(','); });
+    R.child('info/status').on('value', function(s){ var st = s.val(); $('waitBox').hidden = st !== 'wait'; $('playBox').hidden = st === 'wait'; });
+    R.child('turn').on('value', function(s){ var t = s.val() || {}; H.n = t.n || 0; H.turn = t; drawHostTurn(); });
+    R.child('players').on('value', function(s){
+      var p = s.val() || {}, prev = H.players; H.players = p;
+      var ids = Object.keys(p);
+      $('hCount').textContent = ids.length;
+      $('hPlayers').innerHTML = ids.map(function(k){ return '<span>' + p[k].seat + ' 號</span>'; }).join('');
+      var rank = ids.filter(function(k){ return p[k].lines > 0; }).sort(function(a, b){ return (p[b].lines - p[a].lines) || ((p[a].firstAt || 0) - (p[b].firstAt || 0)); });
+      $('hHonor').innerHTML = rank.length ? rank.map(function(k, i){ return '<li><span>' + (i === 0 ? '👑 ' : '') + p[k].seat + ' 號</span><span>' + p[k].lines + ' 條</span></li>'; }).join('') : '<li>還沒有人連線</li>';
+      ids.forEach(function(k){ if(prev[k] && p[k].lines > (prev[k].lines || 0)) celebrate(p[k].seat + ' 號', p[k].lines); });
+    });
+  }
+  function drawHostTurn(){
+    var t = H.turn || {};
+    if(!t.id){ $('hClue').innerHTML = '<small>準備好了嗎？</small>按「下一題」出第一題'; $('reveal').disabled = true; return; }
+    var term = BYID[t.id];
+    $('hClue').innerHTML = '<small>第 ' + t.n + ' 題</small>' + term.clue + (t.state === 'reveal' ? '<span class="ans">答案：' + term.w + '</span>' : '');
+    $('reveal').disabled = t.state === 'reveal';
+    $('hCalled').textContent = '已出題：' + t.n + ' / ' + TERMS.length;
+  }
+  $('startGame').addEventListener('click', function(){ H.R.child('info/status').set('play'); });
+  $('nextQ').addEventListener('click', function(){
+    if(H.n >= H.deck.length){ P3.toast('題目出完了！'); return; }
+    var id = H.deck[H.n], n = H.n + 1, up = {};
+    up['turn'] = { n:n, id:id, state:'ask', at:firebase.database.ServerValue.TIMESTAMP };
+    up['called/' + id] = n;
+    H.R.update(up); P3.sound.play('sel');
+    clearInterval(H.timer); var left = 20; $('hTimer').textContent = '⏱ ' + left;
+    H.timer = setInterval(function(){ left--; $('hTimer').textContent = left > 0 ? '⏱ ' + left : ''; if(left <= 0){ clearInterval(H.timer); if(H.turn && H.turn.state === 'ask') H.R.child('turn/state').set('reveal'); } }, 1000);
+  });
+  $('reveal').addEventListener('click', function(){ clearInterval(H.timer); $('hTimer').textContent = ''; H.R.child('turn/state').set('reveal'); });
+  $('endGame').addEventListener('click', function(){
+    if(!confirm('確定要結束這一局嗎？')) return;
+    H.R.update({ 'info/status':'ended', 'turn/state':'ended' }); P3.store.set('bingoHost', null); P3.toast('遊戲結束！');
+  });
+  function celebrate(name, lines){
+    var ov = document.createElement('div'); ov.className = 'bingo-ov';
+    ov.innerHTML = '<b>BINGO!</b><div style="margin-top:10px">' + name + '</div><div>累計 ' + lines + ' 條線</div>';
+    document.body.appendChild(ov); P3.sound.play('win'); setTimeout(function(){ ov.remove(); }, 3500);
+  }
+
+  /* ================= 學生端 ================= */
+  var S = null;
+  $('joinBtn').addEventListener('click', async function(){
+    var code = $('roomIn').value.trim();
+    $('joinErr').textContent = '';
+    if(!/^\d{4}$/.test(code)){ $('joinErr').textContent = '請輸入 4 位數房號。'; return; }
+    var info = (await db.ref(PATH + code + '/info').get()).val();
+    if(!info){ $('joinErr').textContent = '找不到這個房號，請再確認一次。'; return; }
+    if(info.status === 'ended'){ $('joinErr').textContent = '這一局已經結束了。'; return; }
+    var pid = acct.sid || ('t-' + acct.user.uid.slice(0, 6));
+    var seat = acct.sid ? parseInt(acct.sid.split('-')[1], 10) : '老師';
+    var R = db.ref(PATH + code), mine = (await R.child('players/' + pid).get()).val();
+    var saved = P3.store.get('bingoCard', null);
+    var card = (saved && saved.code === code) ? saved.card : P3.shuffle(TERMS.map(function(t){ return t.id; })).slice(0, 24);
+    var marks = (saved && saved.code === code) ? saved.marks : {};
+    P3.store.set('bingoCard', { code:code, card:card, marks:marks });
+    if(!mine) await R.child('players/' + pid).set({ seat:seat, cls:acct.sid ? acct.sid.split('-')[0] : '', lines:0, joined:firebase.database.ServerValue.TIMESTAMP });
+    S = { code:code, R:R, pid:pid, card:card, marks:marks, called:{}, lines:mine ? mine.lines || 0 : 0 };
+    $('gate').hidden = true; $('stu').hidden = false;
+    $('sWho').textContent = acct.sid ? acct.sid.split('-')[0] + ' 班 ' + seat + ' 號' : '老師測試'; $('sCode').textContent = code;
+    drawCard();
+    R.child('called').on('value', function(s){ S.called = s.val() || {}; });
+    R.child('turn').on('value', function(s){
+      var t = s.val() || {};
+      if(t.state === 'ended'){ $('sClue').innerHTML = '遊戲結束！你一共連成 <b style="color:var(--u7d)">' + S.lines + '</b> 條線'; return; }
+      if(!t.id){ $('sClue').textContent = '等老師開始…'; return; }
+      var term = BYID[t.id];
+      $('sClue').innerHTML = '<small>第 ' + t.n + ' 題</small>' + term.clue + (t.state === 'reveal' ? '<span class="ans" style="font-size:1.3rem">答案：' + term.w + '</span>' : '');
+    });
+  });
+  /* 單機試玩：不連線，自己出題自己答 */
+  $('demoBtn').addEventListener('click', function(){
+    var card = P3.shuffle(TERMS.map(function(t){ return t.id; })).slice(0, 24), deck = P3.shuffle(TERMS.map(function(t){ return t.id; })), n = 0, cur = null;
+    S = { code:'試玩', R:null, pid:'demo', card:card, marks:{}, called:{}, lines:0, demo:true };
+    $('gate').hidden = true; $('stu').hidden = false; $('demoCtl').hidden = false;
+    $('sWho').textContent = '單機試玩'; $('sCode').textContent = '—';
+    drawCard();
+    $('demoNext').addEventListener('click', function(){
+      if(n >= deck.length){ P3.toast('題目出完了！'); return; }
+      cur = BYID[deck[n++]]; S.called[cur.id] = n; P3.sound.play('sel');
+      $('sClue').innerHTML = '<small>第 ' + n + ' 題</small>' + cur.clue;
+    });
+    $('demoAns').addEventListener('click', function(){ if(cur) $('sClue').innerHTML = '<small>第 ' + n + ' 題</small>' + cur.clue + '<span class="ans" style="font-size:1.3rem">答案：' + cur.w + '</span>'; });
+  });
+  var LINES = [];
+  for(var r = 0; r < 5; r++){ LINES.push([0,1,2,3,4].map(function(c){ return r * 5 + c; })); LINES.push([0,1,2,3,4].map(function(c){ return c * 5 + r; })); }
+  LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
+  function cellId(i){ return i === 12 ? 'FREE' : S.card[i < 12 ? i : i - 1]; }
+  function isOn(i){ return i === 12 || !!S.marks[cellId(i)]; }
+  function drawCard(){
+    var html = '';
+    for(var i = 0; i < 25; i++){
+      var id = cellId(i);
+      html += i === 12 ? '<button class="free on" disabled>FREE</button>' : '<button type="button" data-i="' + i + '" class="' + (S.marks[id] ? 'on' : '') + '">' + BYID[id].w + '</button>';
+    }
+    $('card').innerHTML = html;
+    var done = LINES.filter(function(L){ return L.every(isOn); });
+    done.forEach(function(L){ L.forEach(function(i){ var b = $('card').children[i]; if(b) b.classList.add('line'); }); });
+    $('sLines').textContent = '連線 ' + done.length + ' 條';
+    $('card').querySelectorAll('[data-i]').forEach(function(b){ b.addEventListener('click', function(){ tap(Number(b.getAttribute('data-i')), b); }); });
+    return done.length;
+  }
+  function tap(i, b){
+    var id = cellId(i);
+    if(S.marks[id]) return;
+    if(!S.called[id]){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); P3.sound.play('ng'); P3.toast('老師還沒出這個詞的題目喔'); return; }
+    S.marks[id] = 1; P3.sound.play('sel'); if(!S.demo) P3.store.set('bingoCard', { code:S.code, card:S.card, marks:S.marks });
+    var lines = drawCard();
+    if(lines > S.lines){
+      var up = { lines:lines }; if(!S.lines && S.R) up.firstAt = firebase.database.ServerValue.TIMESTAMP;
+      S.lines = lines; if(S.R) S.R.child('players/' + S.pid).update(up);
+      var ov = document.createElement('div'); ov.className = 'bingo-ov'; ov.innerHTML = '<b>BINGO!</b><div>第 ' + lines + ' 條線</div>'; document.body.appendChild(ov); setTimeout(function(){ ov.remove(); }, 3500);
+      P3.sound.play('win'); P3.tags.add(10, 'BINGO！'); P3.badges.add('bingo', '賓果高手');
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
