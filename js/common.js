@@ -8,7 +8,7 @@
   var PORTAL_URL = 'https://batyunching.github.io/bio/';
 
   /* ★ 首頁的學生使用教學影片：影片做好後，把 YouTube 影片 ID 填在這裡（例如 'C9_CNaRMflA'）。空白時首頁會顯示「影片準備中」。 */
-  var VIDEO_ID = '';
+  var VIDEO_ID = '6PAY9LVNk64';
 
   /* ---------- 六座舞台與任務：南一版 下冊 第3章 形形色色的生物 ---------- */
   var UNITS = {
